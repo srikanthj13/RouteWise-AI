@@ -1,10 +1,14 @@
 import { Link } from "react-router-dom";
 
+const BASE = import.meta.env.BASE_URL || "/";
+const cleanBase = BASE.endsWith("/") ? BASE : `${BASE}/`;
+
 const teamMembers = [
   {
     name: "P. Sai Teja",
     roll: "2330419",
     role: "System Architecture, Geospatial Algorithms & Backend Integration",
+    image: `${cleanBase}team/p-sai-teja.png`,
     focus: [
       "Multi-modal route synthesis & transit graph traversal",
       "FastAPI endpoint architecture & concurrency handling",
@@ -17,6 +21,7 @@ const teamMembers = [
     name: "Pronay Dutta",
     roll: "2330389",
     role: "React UI/UX Architecture, Leaflet OSM Mapping & Interactive Simulations",
+    image: `${cleanBase}team/pronay-dutta.png`,
     focus: [
       "Modern React 18 & Vite frontend architecture",
       "Interactive Leaflet mapping with zero watermarking standard tiles",
@@ -29,6 +34,7 @@ const teamMembers = [
     name: "J. Srikanth",
     roll: "2330376",
     role: "Travel Intelligence Engine, Database Modeling, Security & Authentication",
+    image: `${cleanBase}team/j-srikanth.png`,
     focus: [
       "Multi-criteria mathematical Pareto scoring algorithms",
       "Passwordless email OTP authentication & token handling",
@@ -76,11 +82,19 @@ function TeamPage() {
               <div>
                 {/* Avatar / Badge */}
                 <div className="flex items-center justify-between mb-4">
-                  <div
-                    className={`flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-tr ${member.gradient} text-white font-extrabold text-base shadow-md`}
-                  >
-                    {member.initials}
-                  </div>
+                  {member.image ? (
+                    <img
+                      src={member.image}
+                      alt={member.name}
+                      className="h-12 w-12 rounded-2xl object-cover shadow-md border border-neutral-300 dark:border-neutral-700"
+                    />
+                  ) : (
+                    <div
+                      className={`flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-tr ${member.gradient} text-white font-extrabold text-base shadow-md`}
+                    >
+                      {member.initials}
+                    </div>
+                  )}
                   <span
                     className="text-[11px] font-mono font-bold px-2.5 py-1 rounded-full border"
                     style={{

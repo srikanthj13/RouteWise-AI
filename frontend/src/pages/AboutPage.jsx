@@ -66,7 +66,10 @@ const BENTO_ITEMS = [
   },
 ];
 
-// Exactly three verified team members rendered using self-contained CSS/SVG monogram portraits
+const BASE = import.meta.env.BASE_URL || "/";
+const cleanBase = BASE.endsWith("/") ? BASE : `${BASE}/`;
+
+// Exactly three verified team members with original high-resolution portraits
 const members = [
   {
     id: "j-srikanth",
@@ -74,6 +77,7 @@ const members = [
     role: "UI/UX Designer & Frontend Engineer",
     expertise:
       "Designed the complete user experience and visual interface of RouteWise AI, and developed the entire frontend, including responsive layouts, interactive components, visual systems and the overall application interface.",
+    image: `${cleanBase}team/j-srikanth.png`,
     imageAlt: "J. Srikanth",
     imagePosition: "center",
   },
@@ -83,6 +87,7 @@ const members = [
     role: "Backend & API Engineer",
     expertise:
       "Designed and developed the backend architecture and API systems of RouteWise AI, including database integration, server-side logic, data management and the core services that connect the platform's features.",
+    image: `${cleanBase}team/pronay-dutta.png`,
     imageAlt: "Pronay Dutta",
     imagePosition: "center",
   },
@@ -92,6 +97,7 @@ const members = [
     role: "AI/ML & Route Optimization Engineer",
     expertise:
       "Designed and developed the AI and route optimization systems of RouteWise AI, including intelligent travel recommendations, itinerary generation, route analysis and the decision-making logic behind the platform.",
+    image: `${cleanBase}team/p-sai-teja.png`,
     imageAlt: "P. Sai Teja",
     imagePosition: "center",
   },

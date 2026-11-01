@@ -2,6 +2,17 @@ import * as React from "react";
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { cn } from "@/lib/utils";
+import { GALLERY_IMAGES } from "@/config/trailImages";
+
+function resolveUrl(url?: string) {
+  if (!url) return url;
+  if (/^(?:[a-z]+:)?\/\//i.test(url) || url.startsWith("data:")) return url;
+  const base = import.meta.env.BASE_URL || "/";
+  const cleanBase = base.endsWith("/") ? base : `${base}/`;
+  const cleanUrl = url.startsWith("/") ? url.slice(1) : url;
+  if (url.startsWith(cleanBase)) return url;
+  return `${cleanBase}${cleanUrl}`;
+}
 
 /**
  * Circular Gallery
@@ -55,8 +66,12 @@ export function CircularGallery({
   const previewRef = useRef<HTMLImageElement>(null);
   const previewWrapRef = useRef<HTMLDivElement>(null);
 
-  const srcOf = (i: number) =>
-    images && images.length > 0 ? images[i % images.length] : undefined;
+  const effectiveImages = images && images.length > 0 ? images : GALLERY_IMAGES;
+  const srcOf = (i: number) => {
+    if (!effectiveImages || effectiveImages.length === 0) return undefined;
+    const raw = effectiveImages[i % effectiveImages.length];
+    return resolveUrl(raw);
+  };
   const defaultPreview = srcOf(0);
 
   // Live-tunable knobs read inside ticker/handlers without rebuilding

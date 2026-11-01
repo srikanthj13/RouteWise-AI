@@ -6,6 +6,16 @@ import { cn } from '@/lib/utils';
 
 gsap.registerPlugin(ScrollTrigger);
 
+function resolveUrl(url?: string) {
+  if (!url) return url;
+  if (/^(?:[a-z]+:)?\/\//i.test(url) || url.startsWith("data:")) return url;
+  const base = import.meta.env.BASE_URL || "/";
+  const cleanBase = base.endsWith("/") ? base : `${base}/`;
+  const cleanUrl = url.startsWith("/") ? url.slice(1) : url;
+  if (url.startsWith(cleanBase)) return url;
+  return `${cleanBase}${cleanUrl}`;
+}
+
 export interface BentoItem {
   id: number | string;
   title: string;
@@ -308,7 +318,7 @@ export function StaggeredGrid({
                             <div className="absolute inset-0 bg-neutral-950 overflow-hidden z-0 select-none">
                               {bentoItem.image ? (
                                 <img
-                                  src={bentoItem.image}
+                                  src={resolveUrl(bentoItem.image)}
                                   alt=""
                                   className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 opacity-40 brightness-75 grayscale contrast-125"
                                 />
@@ -386,7 +396,7 @@ export function StaggeredGrid({
                 >
                   <div className="grid__item-img w-full h-full [backface-visibility:hidden] will-change-transform rounded-xl overflow-hidden shadow-xs border border-sidebar-border bg-secondary/80 flex items-center justify-center transition-all duration-500">
                     <img
-                      src={item}
+                      src={resolveUrl(item)}
                       alt=""
                       loading="lazy"
                       className="w-full h-full object-cover grayscale contrast-110 brightness-90 transition-transform duration-700 group-hover:scale-105"

@@ -45,6 +45,16 @@ const MAX_ACTIVE_IMAGES = 14;
 const clamp = (value: number, min: number, max: number) =>
   Math.min(Math.max(value, min), max);
 
+function resolveUrl(url?: string) {
+  if (!url) return url;
+  if (/^(?:[a-z]+:)?\/\//i.test(url) || url.startsWith("data:")) return url;
+  const base = import.meta.env.BASE_URL || "/";
+  const cleanBase = base.endsWith("/") ? base : `${base}/`;
+  const cleanUrl = url.startsWith("/") ? url.slice(1) : url;
+  if (url.startsWith(cleanBase)) return url;
+  return `${cleanBase}${cleanUrl}`;
+}
+
 export function PixelatedImageTrail({
   className,
   images,
@@ -65,10 +75,10 @@ export function PixelatedImageTrail({
   const lastSpawnPosRef = useRef({ x: 0, y: 0 });
   const interpolatedPointerPosRef = useRef({ x: 0, y: 0 });
 
-  const finalImages = useMemo(
-    () => (images?.length ? images : DEFAULT_IMAGES),
-    [images]
-  );
+  const finalImages = useMemo(() => {
+    const raw = images?.length ? images : DEFAULT_IMAGES;
+    return raw.map((src) => resolveUrl(src) || src);
+  }, [images]);
 
   const finalImagesKey = finalImages.join("|");
 

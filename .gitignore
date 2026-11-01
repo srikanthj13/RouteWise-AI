@@ -89,9 +89,21 @@ tmp/
 *.tif
 UI:UX/
 frontend/Pixelated Hover/
-frontend/public/gallery/
-frontend/public/team/
-frontend/public/favicons/
+
+# Whitelist public website visual assets required for production deployment
+!frontend/public/
+!frontend/public/**
+!frontend/public/**/*.png
+!frontend/public/**/*.jpg
+!frontend/public/**/*.jpeg
+!frontend/public/**/*.webp
+!frontend/public/**/*.ico
+!frontend/public/**/*.svg
+!frontend/public/**/*.webmanifest
+!frontend/public/*.png
+!frontend/public/*.ico
+!frontend/public/*.svg
+!frontend/public/*.webmanifest
 
 # ------------------------------------------------------------------------------
 # 6. Non-Source Project Reports, Presentations, and Office Documents

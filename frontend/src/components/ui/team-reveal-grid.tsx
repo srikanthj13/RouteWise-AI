@@ -44,6 +44,16 @@ function initials(name: string) {
     .toUpperCase();
 }
 
+function resolveAssetUrl(url?: string) {
+  if (!url) return url;
+  if (/^(?:[a-z]+:)?\/\//i.test(url) || url.startsWith("data:")) return url;
+  const base = import.meta.env.BASE_URL || "/";
+  const cleanBase = base.endsWith("/") ? base : `${base}/`;
+  const cleanUrl = url.startsWith("/") ? url.slice(1) : url;
+  if (url.startsWith(cleanBase)) return url;
+  return `${cleanBase}${cleanUrl}`;
+}
+
 /**
  * Square Portrait Component
  * - Fixed 1:1 square aspect ratio.
@@ -52,11 +62,13 @@ function initials(name: string) {
  * - Transitions smoothly to full colour (grayscale-0) on hover / selection.
  */
 function Portrait({ member, active }: { member: TeamRevealMember; active: boolean }) {
+  const resolvedSrc = resolveAssetUrl(member.image);
+
   return (
     <div className="relative aspect-square w-full overflow-hidden rounded-xl sm:rounded-[1.05rem] bg-secondary border border-sidebar-border">
-      {member.image ? (
+      {resolvedSrc ? (
         <img
-          src={member.image}
+          src={resolvedSrc}
           alt={member.imageAlt ?? member.name}
           loading="lazy"
           draggable={false}

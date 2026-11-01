@@ -10,6 +10,7 @@ import {
 
 import { StaggeredGrid } from "@/components/ui/staggered-grid";
 import { TeamRevealGrid } from "@/components/ui/team-reveal-grid";
+import { GALLERY_IMAGES } from "@/config/trailImages";
 
 // Self-contained, lightweight SVG transit vector patterns
 const TRANSIT_GRID_TILES = [
@@ -66,9 +67,6 @@ const BENTO_ITEMS = [
   },
 ];
 
-const BASE = import.meta.env.BASE_URL || "/";
-const cleanBase = BASE.endsWith("/") ? BASE : `${BASE}/`;
-
 // Exactly three verified team members with original high-resolution portraits
 const members = [
   {
@@ -77,7 +75,7 @@ const members = [
     role: "UI/UX Designer & Frontend Engineer",
     expertise:
       "Designed the complete user experience and visual interface of RouteWise AI, and developed the entire frontend, including responsive layouts, interactive components, visual systems and the overall application interface.",
-    image: `${cleanBase}team/j-srikanth.png`,
+    image: "https://res.cloudinary.com/ruirbbbj/image/upload/f_auto,q_auto/v1793556401/J._Srikanth.png",
     imageAlt: "J. Srikanth",
     imagePosition: "center",
   },
@@ -87,7 +85,7 @@ const members = [
     role: "Backend & API Engineer",
     expertise:
       "Designed and developed the backend architecture and API systems of RouteWise AI, including database integration, server-side logic, data management and the core services that connect the platform's features.",
-    image: `${cleanBase}team/pronay-dutta.png`,
+    image: "https://res.cloudinary.com/ruirbbbj/image/upload/f_auto,q_auto/v1793557530/Pronay_Dutta.png",
     imageAlt: "Pronay Dutta",
     imagePosition: "center",
   },
@@ -97,7 +95,7 @@ const members = [
     role: "AI/ML & Route Optimization Engineer",
     expertise:
       "Designed and developed the AI and route optimization systems of RouteWise AI, including intelligent travel recommendations, itinerary generation, route analysis and the decision-making logic behind the platform.",
-    image: `${cleanBase}team/p-sai-teja.png`,
+    image: "https://res.cloudinary.com/ruirbbbj/image/upload/f_auto,q_auto/v1793557533/P._Sai_Teja.png",
     imageAlt: "P. Sai Teja",
     imagePosition: "center",
   },
@@ -108,7 +106,7 @@ function AboutPage() {
     <main className="min-h-screen w-full bg-transparent transition-colors duration-300 overflow-x-hidden pb-16">
       {/* ── 1. Staggered Grid About Us Experience ── */}
       <StaggeredGrid
-        images={TRANSIT_GRID_TILES}
+        images={GALLERY_IMAGES}
         bentoItems={BENTO_ITEMS}
         centerText="ABOUT US"
       />

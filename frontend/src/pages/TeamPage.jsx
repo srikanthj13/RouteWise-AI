@@ -1,14 +1,11 @@
 import { Link } from "react-router-dom";
 
-const BASE = import.meta.env.BASE_URL || "/";
-const cleanBase = BASE.endsWith("/") ? BASE : `${BASE}/`;
-
 const teamMembers = [
   {
     name: "P. Sai Teja",
     roll: "2330419",
     role: "System Architecture, Geospatial Algorithms & Backend Integration",
-    image: `${cleanBase}team/p-sai-teja.png`,
+    image: "https://res.cloudinary.com/ruirbbbj/image/upload/f_auto,q_auto/v1793557533/P._Sai_Teja.png",
     focus: [
       "Multi-modal route synthesis & transit graph traversal",
       "FastAPI endpoint architecture & concurrency handling",
@@ -21,7 +18,7 @@ const teamMembers = [
     name: "Pronay Dutta",
     roll: "2330389",
     role: "React UI/UX Architecture, Leaflet OSM Mapping & Interactive Simulations",
-    image: `${cleanBase}team/pronay-dutta.png`,
+    image: "https://res.cloudinary.com/ruirbbbj/image/upload/f_auto,q_auto/v1793557530/Pronay_Dutta.png",
     focus: [
       "Modern React 18 & Vite frontend architecture",
       "Interactive Leaflet mapping with zero watermarking standard tiles",
@@ -34,7 +31,7 @@ const teamMembers = [
     name: "J. Srikanth",
     roll: "2330376",
     role: "Travel Intelligence Engine, Database Modeling, Security & Authentication",
-    image: `${cleanBase}team/j-srikanth.png`,
+    image: "https://res.cloudinary.com/ruirbbbj/image/upload/f_auto,q_auto/v1793556401/J._Srikanth.png",
     focus: [
       "Multi-criteria mathematical Pareto scoring algorithms",
       "Passwordless email OTP authentication & token handling",

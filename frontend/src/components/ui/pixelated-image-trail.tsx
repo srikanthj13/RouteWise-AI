@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef } from "react";
 import { cn } from "@/lib/utils";
+import { GALLERY_IMAGES } from "@/config/trailImages";
 
 interface TrailConfig {
   imageLifespan: number;
@@ -76,7 +77,7 @@ export function PixelatedImageTrail({
   const interpolatedPointerPosRef = useRef({ x: 0, y: 0 });
 
   const finalImages = useMemo(() => {
-    const raw = images?.length ? images : DEFAULT_IMAGES;
+    const raw = images?.length ? images : (GALLERY_IMAGES?.length ? GALLERY_IMAGES : DEFAULT_IMAGES);
     return raw.map((src) => resolveUrl(src) || src);
   }, [images]);
 

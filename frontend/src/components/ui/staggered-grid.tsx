@@ -3,6 +3,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import imagesLoaded from 'imagesloaded';
 import { cn } from '@/lib/utils';
+import { GALLERY_IMAGES } from '@/config/trailImages';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -224,9 +225,10 @@ export function StaggeredGrid({
 
   // Construct 21 grid items matching the 7x5 layout
   // Position 16 is reserved for the Bento Group (span 3 cols, replacing 16, 17, 18)
+  const effectiveImages = images && images.length > 0 ? images : GALLERY_IMAGES;
   const mixedGridItems: (string | 'BENTO_GROUP')[] = Array.from(
     { length: 21 },
-    (_, i) => images[i % images.length]
+    (_, i) => effectiveImages[i % effectiveImages.length]
   );
   mixedGridItems[16] = 'BENTO_GROUP';
 

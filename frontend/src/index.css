@@ -1,0 +1,165 @@
+@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: light;
+    --nav-h: 69px;        /* fixed nav bar height: py-3.5 (14+14) + h-10 (40) + border (1) */
+    --bg: #ffffff;
+    --fg: #000000;
+    --surface: #ffffff;
+    --border: rgba(15, 23, 42, 0.08);
+    --nav-bg: rgba(255, 255, 255, 0.85);
+    --nav-border: rgba(148, 163, 184, 0.7);
+    --muted: #64748b;
+    --muted-bg: #f4f4f5;
+    --card-bg: #ffffff;
+    --card-glass-bg: rgba(255, 255, 255, 0.78);
+    --card-border: rgba(148, 163, 184, 0.3);
+    --card-glass-border: rgba(148, 163, 184, 0.25);
+    --input-bg: #ffffff;
+    --input-border: #e2e8f0;
+    --pill-bg: rgba(248, 250, 252, 0.8);
+    --pill-border: rgba(148, 163, 184, 0.3);
+
+    /* Dashboard Monochrome Tokens (Light) */
+    --sidebar: #ffffff;
+    --sidebar-foreground: #09090b;
+    --sidebar-border: #e4e4e7;
+    --sidebar-primary: #09090b;
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: #f4f4f5;
+    --sidebar-accent-foreground: #09090b;
+    --primary: #09090b;
+    --primary-foreground: #ffffff;
+    --secondary: #f4f4f5;
+    --secondary-foreground: #18181b;
+    --ring: #09090b;
+  }
+
+  html.dark {
+    color-scheme: dark;
+    --bg: #000000;
+    --fg: #ffffff;
+    --surface: #0a0a0a;
+    --border: rgba(255, 255, 255, 0.06);
+    --nav-bg: rgba(0, 0, 0, 0.85);
+    --nav-border: rgba(255, 255, 255, 0.08);
+    --muted: #94a3b8;
+    --muted-bg: #121214;
+    --card-bg: #0a0a0a;
+    --card-glass-bg: rgba(10, 10, 10, 0.76);
+    --card-border: rgba(255, 255, 255, 0.08);
+    --card-glass-border: rgba(255, 255, 255, 0.1);
+    --input-bg: #111111;
+    --input-border: rgba(255, 255, 255, 0.12);
+    --pill-bg: rgba(15, 15, 15, 0.8);
+    --pill-border: rgba(255, 255, 255, 0.08);
+
+    /* Dashboard Monochrome Tokens (Dark - AMOLED) */
+    --sidebar: #000000;
+    --sidebar-foreground: #fafafa;
+    --sidebar-border: #18181b;
+    --sidebar-primary: #ffffff;
+    --sidebar-primary-foreground: #000000;
+    --sidebar-accent: #121214;
+    --sidebar-accent-foreground: #fafafa;
+    --primary: #ffffff;
+    --primary-foreground: #000000;
+    --secondary: #121214;
+    --secondary-foreground: #fafafa;
+    --ring: #ffffff;
+  }
+
+  body {
+    @apply m-0 font-sans antialiased;
+    background-color: var(--bg);
+    color: var(--fg);
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
+}
+
+@layer components {
+  .glass-panel {
+    @apply rounded-[28px] border backdrop-blur-xl shadow-[0_24px_80px_rgba(15,23,42,0.08)];
+    background-color: var(--card-bg);
+    border-color: var(--card-border);
+  }
+
+  .editorial-card {
+    @apply rounded-[28px] ring-1;
+    background-color: var(--card-bg);
+    box-shadow: 0 20px 60px rgba(15, 23, 42, 0.08);
+    ring-color: var(--card-border);
+  }
+
+  .panel-surface {
+    @apply rounded-[24px] border shadow-[0_18px_40px_rgba(15,23,42,0.06)];
+    background-color: var(--card-bg);
+    border-color: var(--card-border);
+  }
+
+  /* ── Vengeance UI Spotlight Navbar Styles ────────────────────────────────── */
+  .spotlight-nav {
+    --spotlight-color: rgba(0, 0, 0, 0.08);
+    --ambience-color: rgba(0, 0, 0, 0.85);
+  }
+
+  html.dark .spotlight-nav {
+    --spotlight-color: rgba(255, 255, 255, 0.15);
+    --ambience-color: rgba(255, 255, 255, 1);
+  }
+
+  .spotlight-nav-bg {
+    background: rgba(255, 255, 255, 0.78);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+
+  html.dark .spotlight-nav-bg {
+    background: rgba(10, 10, 10, 0.78);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+
+  .glass-border {
+    border: 1px solid rgba(0, 0, 0, 0.1);
+  }
+
+  html.dark .glass-border {
+    border: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
+  .spotlight-nav-shadow {
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.06), 0 4px 10px -2px rgba(0, 0, 0, 0.04);
+  }
+
+  html.dark .spotlight-nav-shadow {
+    box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.6), 0 4px 12px -2px rgba(0, 0, 0, 0.4);
+  }
+
+  /* Utility to hide scrollbars while allowing touch scrolling */
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  /* ── 3D Transform Utilities for InteractiveBook ── */
+  .preserve-3d {
+    transform-style: preserve-3d;
+    -webkit-transform-style: preserve-3d;
+  }
+  .backface-hidden {
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+  .rotate-y-180 {
+    transform: rotateY(180deg);
+  }
+}

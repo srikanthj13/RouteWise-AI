@@ -1,0 +1,2736 @@
+{
+  "bbs-bnc": [
+    {
+      "number": "00851",
+      "name": "BNC SUVIDHA SPL",
+      "src_code": "BBS",
+      "src_name": "BHUBANESWAR",
+      "dest_code": "BNC",
+      "dest_name": "BANGALORE CANT",
+      "departure": "22:50:00",
+      "arrival": "22:40:00",
+      "distance": 1511
+    }
+  ],
+  "bnc-bbs": [
+    {
+      "number": "00852",
+      "name": "BNC BBS SUVIDHA",
+      "src_code": "BNC",
+      "src_name": "BANGALORE CANT",
+      "dest_code": "BBS",
+      "dest_name": "BHUBANESWAR",
+      "departure": "01:00:00",
+      "arrival": "01:45:00",
+      "distance": 1511
+    }
+  ],
+  "dr-bsl": [
+    {
+      "number": "01081",
+      "name": "DR BSL T F SPL",
+      "src_code": "DR",
+      "src_name": "DADAR",
+      "dest_code": "BSL",
+      "dest_name": "BHUSAVAL JN",
+      "departure": "21:45:00",
+      "arrival": "05:00:00",
+      "distance": 436
+    }
+  ],
+  "bsl-dr": [
+    {
+      "number": "01082",
+      "name": "BSL DR T F SPL",
+      "src_code": "BSL",
+      "src_name": "BHUSAVAL JN",
+      "dest_code": "DR",
+      "dest_name": "DADAR",
+      "departure": "08:35:00",
+      "arrival": "16:20:00",
+      "distance": 436
+    }
+  ],
+  "bsl-csn": [
+    {
+      "number": "01149",
+      "name": "BSL CSN T F SPL",
+      "src_code": "BSL",
+      "src_name": "BHUSAVAL JN",
+      "dest_code": "CSN",
+      "dest_name": "CHALISGAON JN",
+      "departure": "18:35:00",
+      "arrival": "21:30:00",
+      "distance": 117
+    }
+  ],
+  "csn-bsl": [
+    {
+      "number": "01150",
+      "name": "CSN BSL T F SPL",
+      "src_code": "CSN",
+      "src_name": "CHALISGAON JN",
+      "dest_code": "BSL",
+      "dest_name": "BHUSAVAL JN",
+      "departure": "21:50:00",
+      "arrival": "23:35:00",
+      "distance": 117
+    }
+  ],
+  "csn-dhi": [
+    {
+      "number": "01151",
+      "name": "CSN DHI T F SPL",
+      "src_code": "CSN",
+      "src_name": "CHALISGAON JN",
+      "dest_code": "DHI",
+      "dest_name": "DHULE",
+      "departure": "21:55:00",
+      "arrival": "23:05:00",
+      "distance": 57
+    }
+  ],
+  "dhi-csn": [
+    {
+      "number": "01152",
+      "name": "DHI CSN T F SPL",
+      "src_code": "DHI",
+      "src_name": "DHULE",
+      "dest_code": "CSN",
+      "dest_name": "CHALISGAON JN",
+      "departure": "05:20:00",
+      "arrival": "06:50:00",
+      "distance": 57
+    }
+  ],
+  "csn-cstm": [
+    {
+      "number": "01153",
+      "name": "CSN CSTM T F SP",
+      "src_code": "CSN",
+      "src_name": "CHALISGAON JN",
+      "dest_code": "CSTM",
+      "dest_name": "MUMBAI CST",
+      "departure": "07:45:00",
+      "arrival": "13:45:00",
+      "distance": 328
+    }
+  ],
+  "cstm-csn": [
+    {
+      "number": "01154",
+      "name": "CSTM CSN T F SP",
+      "src_code": "CSTM",
+      "src_name": "MUMBAI CST",
+      "dest_code": "CSN",
+      "dest_name": "CHALISGAON JN",
+      "departure": "15:35:00",
+      "arrival": "21:10:00",
+      "distance": 328
+    }
+  ],
+  "jm-navi": [
+    {
+      "number": "01156",
+      "name": "PVR NAVI KMN SP",
+      "src_code": "JM",
+      "src_name": "JALAMB JN",
+      "dest_code": "NAVI",
+      "dest_name": "NEW AMRAVATI",
+      "departure": "08:20:00",
+      "arrival": "10:40:00",
+      "distance": 807
+    }
+  ],
+  "sur-ngp": [
+    {
+      "number": "01401",
+      "name": "NGP TTKL FARE S",
+      "src_code": "SUR",
+      "src_name": "SOLAPUR JN",
+      "dest_code": "NGP",
+      "dest_name": "NAGPUR",
+      "departure": "15:20:00",
+      "arrival": "12:35:00",
+      "distance": 880
+    }
+  ],
+  "ngp-sur": [
+    {
+      "number": "01402",
+      "name": "NGP SUR T F SPL",
+      "src_code": "NGP",
+      "src_name": "NAGPUR",
+      "dest_code": "SUR",
+      "dest_name": "SOLAPUR JN",
+      "departure": "15:00:00",
+      "arrival": "11:35:00",
+      "distance": 880
+    }
+  ],
+  "kop-pau": [
+    {
+      "number": "01419",
+      "name": "PAU TTKL FARE S",
+      "src_code": "KOP",
+      "src_name": "C SHAHUMHARAJ T",
+      "dest_code": "PAU",
+      "dest_name": "PURNA JN",
+      "departure": "15:45:00",
+      "arrival": "06:15:00",
+      "distance": 578
+    }
+  ],
+  "pau-kop": [
+    {
+      "number": "01420",
+      "name": "PAU KOP SPL",
+      "src_code": "PAU",
+      "src_name": "PURNA JN",
+      "dest_code": "KOP",
+      "dest_name": "C SHAHUMHARAJ T",
+      "departure": "09:20:00",
+      "arrival": "00:35:00",
+      "distance": 578
+    }
+  ],
+  "mrj-pvr": [
+    {
+      "number": "01427",
+      "name": "PVR TTKL FAREPA",
+      "src_code": "MRJ",
+      "src_name": "MIRAJ JN",
+      "dest_code": "PVR",
+      "dest_name": "PANDHARPUR",
+      "departure": "14:40:00",
+      "arrival": "17:25:00",
+      "distance": 137
+    }
+  ],
+  "pvr-mrj": [
+    {
+      "number": "01428",
+      "name": "MRJ TKL FARE PA",
+      "src_code": "PVR",
+      "src_name": "PANDHARPUR",
+      "dest_code": "MRJ",
+      "dest_name": "MIRAJ JN",
+      "departure": "10:10:00",
+      "arrival": "13:30:00",
+      "distance": 137
+    }
+  ],
+  "pune-jbp": [
+    {
+      "number": "01655",
+      "name": "PUNE JBP SUP SP",
+      "src_code": "PUNE",
+      "src_name": "PUNE JN",
+      "dest_code": "JBP",
+      "dest_name": "JABALPUR",
+      "departure": "10:45:00",
+      "arrival": "06:15:00",
+      "distance": 1049
+    }
+  ],
+  "jbp-pune": [
+    {
+      "number": "01656",
+      "name": "JBP PUNE SPECIA",
+      "src_code": "JBP",
+      "src_name": "JABALPUR",
+      "dest_code": "PUNE",
+      "dest_name": "PUNE JN",
+      "departure": "09:00:00",
+      "arrival": "04:05:00",
+      "distance": 1049
+    }
+  ],
+  "cstm-jbp": [
+    {
+      "number": "01711",
+      "name": "CSTM JBP SPL",
+      "src_code": "CSTM",
+      "src_name": "MUMBAI CST",
+      "dest_code": "JBP",
+      "dest_name": "JABALPUR",
+      "departure": "11:05:00",
+      "arrival": "05:10:00",
+      "distance": 997
+    }
+  ],
+  "jbp-ltt": [
+    {
+      "number": "01712",
+      "name": "JBP LTT SUP SPL",
+      "src_code": "JBP",
+      "src_name": "JABALPUR",
+      "dest_code": "LTT",
+      "dest_name": "LOKMANYATILAK T",
+      "departure": "22:15:00",
+      "arrival": "14:50:00",
+      "distance": 981
+    }
+  ],
+  "ltt-hbj": [
+    {
+      "number": "01713",
+      "name": "LTT HBJ SUP SPL",
+      "src_code": "LTT",
+      "src_name": "LOKMANYATILAK T",
+      "dest_code": "HBJ",
+      "dest_name": "HABIBGANJ",
+      "departure": "16:40:00",
+      "arrival": "07:20:00",
+      "distance": 821
+    }
+  ],
+  "hbj-cstm": [
+    {
+      "number": "01714",
+      "name": "HBJ CSTM SUP SP",
+      "src_code": "HBJ",
+      "src_name": "HABIBGANJ",
+      "dest_code": "CSTM",
+      "dest_name": "MUMBAI CST",
+      "departure": "15:20:00",
+      "arrival": "06:15:00",
+      "distance": 837
+    }
+  ],
+  "ltt-lko": [
+    {
+      "number": "02111",
+      "name": "LTT LKO AC SPL",
+      "src_code": "LTT",
+      "src_name": "LOKMANYATILAK T",
+      "dest_code": "LKO",
+      "dest_name": "LUCKNOW NR",
+      "departure": "14:20:00",
+      "arrival": "13:35:00",
+      "distance": 1412
+    }
+  ],
+  "lko-ltt": [
+    {
+      "number": "02112",
+      "name": "LKO  LTT AC SPL",
+      "src_code": "LKO",
+      "src_name": "LUCKNOW NR",
+      "dest_code": "LTT",
+      "dest_name": "LOKMANYATILAK T",
+      "departure": "16:20:00",
+      "arrival": "17:30:00",
+      "distance": 1412
+    }
+  ],
+  "bnc-kyq": [
+    {
+      "number": "02509",
+      "name": "BNC KYQ SUVIDHA",
+      "src_code": "BNC",
+      "src_name": "BANGALORE CANT",
+      "dest_code": "KYQ",
+      "dest_name": "KAMAKHYA",
+      "departure": "10:15:00",
+      "arrival": "11:25:00",
+      "distance": 3019
+    }
+  ],
+  "kyq-bnc": [
+    {
+      "number": "02510",
+      "name": "KYQ BNC SUVIDHA",
+      "src_code": "KYQ",
+      "src_name": "KAMAKHYA",
+      "dest_code": "BNC",
+      "dest_name": "BANGALORE CANT",
+      "departure": "20:30:00",
+      "arrival": "21:15:00",
+      "distance": 3019
+    }
+  ],
+  "pune-kyq": [
+    {
+      "number": "02511",
+      "name": "KYQ KUMBH SPL",
+      "src_code": "PUNE",
+      "src_name": "PUNE JN",
+      "dest_code": "KYQ",
+      "dest_name": "KAMAKHYA",
+      "departure": "10:30:00",
+      "arrival": "15:25:00",
+      "distance": 2888
+    }
+  ],
+  "kyq-pune": [
+    {
+      "number": "02512",
+      "name": "KYQ PUNE SPECIA",
+      "src_code": "KYQ",
+      "src_name": "KAMAKHYA",
+      "dest_code": "PUNE",
+      "dest_name": "PUNE JN",
+      "departure": "22:05:00",
+      "arrival": "02:45:00",
+      "distance": 2888
+    }
+  ],
+  "sc-gkp": [
+    {
+      "number": "02590",
+      "name": "GORAKHPUR  SPL",
+      "src_code": "SC",
+      "src_name": "SECUNDERABAD JN",
+      "dest_code": "GKP",
+      "dest_name": "GORAKHPUR JN",
+      "departure": "21:40:00",
+      "arrival": "08:15:00",
+      "distance": 1821
+    }
+  ],
+  "vsg-sbc": [
+    {
+      "number": "02779",
+      "name": "VSG SBC LINK EX",
+      "src_code": "VSG",
+      "src_name": "VASCO DA GAMA",
+      "dest_code": "SBC",
+      "dest_name": "BANGALORE CY JN",
+      "departure": "15:10:00",
+      "arrival": "07:00:00",
+      "distance": 705
+    }
+  ],
+  "hwh-ers": [
+    {
+      "number": "02853",
+      "name": "SUVIDHA SPECIAL",
+      "src_code": "HWH",
+      "src_name": "HOWRAH JN",
+      "dest_code": "ERS",
+      "dest_name": "ERNAKULAM JN",
+      "departure": "17:00:00",
+      "arrival": "06:00:00",
+      "distance": 2314
+    }
+  ],
+  "vskp-tpty": [
+    {
+      "number": "02873",
+      "name": "VSKP TPTY SF SP",
+      "src_code": "VSKP",
+      "src_name": "VISAKHAPATNAM",
+      "dest_code": "TPTY",
+      "dest_name": "TIRUPATI",
+      "departure": "16:45:00",
+      "arrival": "04:30:00",
+      "distance": 736
+    },
+    {
+      "number": "07711",
+      "name": "PUSHKARAM SPL",
+      "src_code": "VSKP",
+      "src_name": "VISAKHAPATNAM",
+      "dest_code": "TPTY",
+      "dest_name": "TIRUPATI",
+      "departure": "18:30:00",
+      "arrival": "11:45:00",
+      "distance": 760
+    }
+  ],
+  "tpty-vskp": [
+    {
+      "number": "02874",
+      "name": "TPTY VSKP SF SP",
+      "src_code": "TPTY",
+      "src_name": "TIRUPATI",
+      "dest_code": "VSKP",
+      "dest_name": "VISAKHAPATNAM",
+      "departure": "16:00:00",
+      "arrival": "05:15:00",
+      "distance": 736
+    }
+  ],
+  "vskp-kjm": [
+    {
+      "number": "02877",
+      "name": "KJM SPECIAL",
+      "src_code": "VSKP",
+      "src_name": "VISAKHAPATNAM",
+      "dest_code": "KJM",
+      "dest_name": "KRISHNARAJAPURM",
+      "departure": "19:00:00",
+      "arrival": "14:00:00",
+      "distance": 1077
+    }
+  ],
+  "kjm-vskp": [
+    {
+      "number": "02878",
+      "name": "KJM VSKP EXP",
+      "src_code": "KJM",
+      "src_name": "KRISHNARAJAPURM",
+      "dest_code": "VSKP",
+      "dest_name": "VISAKHAPATNAM",
+      "departure": "17:10:00",
+      "arrival": "12:25:00",
+      "distance": 1077
+    }
+  ],
+  "bbs-pune": [
+    {
+      "number": "02882",
+      "name": "SUVIDHA SPL",
+      "src_code": "BBS",
+      "src_name": "BHUBANESWAR",
+      "dest_code": "PUNE",
+      "dest_name": "PUNE JN",
+      "departure": "22:15:00",
+      "arrival": "05:00:00",
+      "distance": 1703
+    }
+  ],
+  "sbg-dnr": [
+    {
+      "number": "03235",
+      "name": "SBG DNR SPECIAL",
+      "src_code": "SBG",
+      "src_name": "SAHIBGANJ JN",
+      "dest_code": "DNR",
+      "dest_name": "DANAPUR",
+      "departure": "14:25:00",
+      "arrival": "23:35:00",
+      "distance": 306
+    }
+  ],
+  "dnr-sbg": [
+    {
+      "number": "03236",
+      "name": "DNR SBG SPL",
+      "src_code": "DNR",
+      "src_name": "DANAPUR",
+      "dest_code": "SBG",
+      "dest_name": "SAHIBGANJ JN",
+      "departure": "05:05:00",
+      "arrival": "13:05:00",
+      "distance": 306
+    }
+  ],
+  "bgp-dnr": [
+    {
+      "number": "03401",
+      "name": "BGP DNR SPECIAL",
+      "src_code": "BGP",
+      "src_name": "BHAGALPUR",
+      "dest_code": "DNR",
+      "dest_name": "DANAPUR",
+      "departure": "05:35:00",
+      "arrival": "12:40:00",
+      "distance": 231
+    }
+  ],
+  "dnr-bgp": [
+    {
+      "number": "03402",
+      "name": "DNR BGP SPL",
+      "src_code": "DNR",
+      "src_name": "DANAPUR",
+      "dest_code": "BGP",
+      "dest_name": "BHAGALPUR",
+      "departure": "16:15:00",
+      "arrival": "22:25:00",
+      "distance": 231
+    }
+  ],
+  "anvt-svdk": [
+    {
+      "number": "04401",
+      "name": "ANVT SVDK SPL",
+      "src_code": "ANVT",
+      "src_name": "ANAND VIHAR TRM",
+      "dest_code": "SVDK",
+      "dest_name": "SHMATA VD KATRA",
+      "departure": "21:00:00",
+      "arrival": "12:20:00",
+      "distance": 711
+    }
+  ],
+  "svdk-anvt": [
+    {
+      "number": "04402",
+      "name": "SVDK ANVT SPL",
+      "src_code": "SVDK",
+      "src_name": "SHMATA VD KATRA",
+      "dest_code": "ANVT",
+      "dest_name": "ANAND VIHAR TRM",
+      "departure": "14:10:00",
+      "arrival": "06:00:00",
+      "distance": 711
+    }
+  ],
+  "lko-anvt": [
+    {
+      "number": "04403",
+      "name": "LKO ANVT SPL",
+      "src_code": "LKO",
+      "src_name": "LUCKNOW NR",
+      "dest_code": "ANVT",
+      "dest_name": "ANAND VIHAR TRM",
+      "departure": "06:50:00",
+      "arrival": "15:50:00",
+      "distance": 480
+    }
+  ],
+  "anvt-lko": [
+    {
+      "number": "04404",
+      "name": "ANVT LKO SPL",
+      "src_code": "ANVT",
+      "src_name": "ANAND VIHAR TRM",
+      "dest_code": "LKO",
+      "dest_name": "LUCKNOW NR",
+      "departure": "19:35:00",
+      "arrival": "04:40:00",
+      "distance": 480
+    }
+  ],
+  "lko-ndls": [
+    {
+      "number": "04405",
+      "name": "LKO NDLS SPL",
+      "src_code": "LKO",
+      "src_name": "LUCKNOW NR",
+      "dest_code": "NDLS",
+      "dest_name": "NEW DELHI",
+      "departure": "06:50:00",
+      "arrival": "16:00:00",
+      "distance": 493
+    }
+  ],
+  "ndls-lko": [
+    {
+      "number": "04406",
+      "name": "NDLS LKO SPL",
+      "src_code": "NDLS",
+      "src_name": "NEW DELHI",
+      "dest_code": "LKO",
+      "dest_name": "LUCKNOW NR",
+      "departure": "19:25:00",
+      "arrival": "04:40:00",
+      "distance": 493
+    }
+  ],
+  "dbg-dli": [
+    {
+      "number": "04407",
+      "name": "DLI SPL",
+      "src_code": "DBG",
+      "src_name": "DARBHANGA JN",
+      "dest_code": "DLI",
+      "dest_name": "DELHI",
+      "departure": "12:00:00",
+      "arrival": "12:40:00",
+      "distance": 1140
+    }
+  ],
+  "dli-dbg": [
+    {
+      "number": "04408",
+      "name": "DLI DBG SPL",
+      "src_code": "DLI",
+      "src_name": "DELHI",
+      "dest_code": "DBG",
+      "dest_name": "DARBHANGA JN",
+      "departure": "11:15:00",
+      "arrival": "08:30:00",
+      "distance": 1140
+    }
+  ],
+  "dee-svdk": [
+    {
+      "number": "04413",
+      "name": "DEE SVDK SPL",
+      "src_code": "DEE",
+      "src_name": "DELHI S ROHILLA",
+      "dest_code": "SVDK",
+      "dest_name": "SHMATA VD KATRA",
+      "departure": "22:55:00",
+      "arrival": "12:45:00",
+      "distance": 668
+    }
+  ],
+  "svdk-dee": [
+    {
+      "number": "04414",
+      "name": "SVDK DEE SPL",
+      "src_code": "SVDK",
+      "src_name": "SHMATA VD KATRA",
+      "dest_code": "DEE",
+      "dest_name": "DELHI S ROHILLA",
+      "departure": "16:00:00",
+      "arrival": "07:00:00",
+      "distance": 668
+    }
+  ],
+  "bju-ndls": [
+    {
+      "number": "04415",
+      "name": "BJU NDLS AC SPL",
+      "src_code": "BJU",
+      "src_name": "BARAUNI JN",
+      "dest_code": "NDLS",
+      "dest_name": "NEW DELHI",
+      "departure": "21:35:00",
+      "arrival": "22:10:00",
+      "distance": 1156
+    }
+  ],
+  "ndls-bju": [
+    {
+      "number": "04416",
+      "name": "NDLS BJU AC  SP",
+      "src_code": "NDLS",
+      "src_name": "NEW DELHI",
+      "dest_code": "BJU",
+      "dest_name": "BARAUNI JN",
+      "departure": "19:25:00",
+      "arrival": "18:00:00",
+      "distance": 1156
+    }
+  ],
+  "bkn-hw": [
+    {
+      "number": "04735",
+      "name": "BKN HW SPL",
+      "src_code": "BKN",
+      "src_name": "BIKANER JN",
+      "dest_code": "HW",
+      "dest_name": "HARIDWAR JN",
+      "departure": "19:45:00",
+      "arrival": "10:25:00",
+      "distance": 692
+    }
+  ],
+  "hw-bkn": [
+    {
+      "number": "04736",
+      "name": "HW BKN SPL",
+      "src_code": "HW",
+      "src_name": "HARIDWAR JN",
+      "dest_code": "BKN",
+      "dest_name": "BIKANER JN",
+      "departure": "19:50:00",
+      "arrival": "09:40:00",
+      "distance": 692
+    }
+  ],
+  "ju-jsm": [
+    {
+      "number": "04801",
+      "name": "JU JSMSPL",
+      "src_code": "JU",
+      "src_name": "JODHPUR JN",
+      "dest_code": "JSM",
+      "dest_name": "JAISALMER",
+      "departure": "16:45:00",
+      "arrival": "22:20:00",
+      "distance": 294
+    }
+  ],
+  "jsm-ju": [
+    {
+      "number": "04802",
+      "name": "JSM JU SPL",
+      "src_code": "JSM",
+      "src_name": "JAISALMER",
+      "dest_code": "JU",
+      "dest_name": "JODHPUR JN",
+      "departure": "00:45:00",
+      "arrival": "07:00:00",
+      "distance": 294
+    }
+  ],
+  "lko-nldm": [
+    {
+      "number": "04923",
+      "name": "LKO NLDM SF SPL",
+      "src_code": "LKO",
+      "src_name": "LUCKNOW NR",
+      "dest_code": "NLDM",
+      "dest_name": "NANGAL DAM",
+      "departure": "18:25:00",
+      "arrival": "08:50:00",
+      "distance": 794
+    }
+  ],
+  "nldm-lko": [
+    {
+      "number": "04924",
+      "name": "NLDM LKO SF SPL",
+      "src_code": "NLDM",
+      "src_name": "NANGAL DAM",
+      "dest_code": "LKO",
+      "dest_name": "LUCKNOW NR",
+      "departure": "23:45:00",
+      "arrival": "14:00:00",
+      "distance": 794
+    }
+  ],
+  "bsb-cdg": [
+    {
+      "number": "04927",
+      "name": "BSB CDG SPECIAL",
+      "src_code": "BSB",
+      "src_name": "VARANASI JN",
+      "dest_code": "CDG",
+      "dest_name": "CHANDIGARH",
+      "departure": "20:40:00",
+      "arrival": "14:30:00",
+      "distance": 951
+    }
+  ],
+  "cdg-bsb": [
+    {
+      "number": "04928",
+      "name": "CDG BSB SPECIAL",
+      "src_code": "CDG",
+      "src_name": "CHANDIGARH",
+      "dest_code": "BSB",
+      "dest_name": "VARANASI JN",
+      "departure": "23:15:00",
+      "arrival": "17:30:00",
+      "distance": 951
+    }
+  ],
+  "lko-svdk": [
+    {
+      "number": "04941",
+      "name": "LKO SVDK SPL",
+      "src_code": "LKO",
+      "src_name": "LUCKNOW NR",
+      "dest_code": "SVDK",
+      "dest_name": "SHMATA VD KATRA",
+      "departure": "17:35:00",
+      "arrival": "13:00:00",
+      "distance": 1056
+    }
+  ],
+  "svdk-lko": [
+    {
+      "number": "04942",
+      "name": "SVDK LKO SPL",
+      "src_code": "SVDK",
+      "src_name": "SHMATA VD KATRA",
+      "dest_code": "LKO",
+      "dest_name": "LUCKNOW NR",
+      "departure": "15:30:00",
+      "arrival": "12:40:00",
+      "distance": 1056
+    }
+  ],
+  "gkp-sgg": [
+    {
+      "number": "05010",
+      "name": "GKP SGG SPL",
+      "src_code": "GKP",
+      "src_name": "GORAKHPUR JN",
+      "dest_code": "SGG",
+      "dest_name": "SULTANGANJ",
+      "departure": "20:00:00",
+      "arrival": "08:45:00",
+      "distance": 440
+    }
+  ],
+  "gkp-anvt": [
+    {
+      "number": "05027",
+      "name": "SUVDHA SPL",
+      "src_code": "GKP",
+      "src_name": "GORAKHPUR JN",
+      "dest_code": "ANVT",
+      "dest_name": "ANAND VIHAR TRM",
+      "departure": "20:55:00",
+      "arrival": "11:00:00",
+      "distance": 750
+    }
+  ],
+  "anvt-gkp": [
+    {
+      "number": "05028",
+      "name": "SUVIDHA SPL",
+      "src_code": "ANVT",
+      "src_name": "ANAND VIHAR TRM",
+      "dest_code": "GKP",
+      "dest_name": "GORAKHPUR JN",
+      "departure": "14:00:00",
+      "arrival": "05:10:00",
+      "distance": 750
+    }
+  ],
+  "cpr-ljn": [
+    {
+      "number": "05065",
+      "name": "CPR LJN SPL",
+      "src_code": "CPR",
+      "src_name": "CHHAPRA",
+      "dest_code": "LJN",
+      "dest_name": "LUCKNOW NE",
+      "departure": "19:30:00",
+      "arrival": "08:15:00",
+      "distance": 506
+    }
+  ],
+  "ljn-cpr": [
+    {
+      "number": "05066",
+      "name": "LJN CPR SPL",
+      "src_code": "LJN",
+      "src_name": "LUCKNOW NE",
+      "dest_code": "CPR",
+      "dest_name": "CHHAPRA",
+      "departure": "20:25:00",
+      "arrival": "08:25:00",
+      "distance": 506
+    }
+  ],
+  "cpr-svdk": [
+    {
+      "number": "05115",
+      "name": "CPR SVDKSPL",
+      "src_code": "CPR",
+      "src_name": "CHHAPRA",
+      "dest_code": "SVDK",
+      "dest_name": "SHMATA VD KATRA",
+      "departure": "10:30:00",
+      "arrival": "15:55:00",
+      "distance": 1522
+    }
+  ],
+  "svdk-cpr": [
+    {
+      "number": "05116",
+      "name": "SVDK CPR SPL",
+      "src_code": "SVDK",
+      "src_name": "SHMATA VD KATRA",
+      "dest_code": "CPR",
+      "dest_name": "CHHAPRA",
+      "departure": "03:45:00",
+      "arrival": "11:40:00",
+      "distance": 1522
+    }
+  ],
+  "apdj-dbb": [
+    {
+      "number": "05817",
+      "name": "APDJ DBB SPECIA",
+      "src_code": "APDJ",
+      "src_name": "ALIPUR DUAR JN",
+      "dest_code": "DBB",
+      "dest_name": "DHUBRI",
+      "departure": "15:55:00",
+      "arrival": "19:05:00",
+      "distance": 102
+    }
+  ],
+  "dbb-apdj": [
+    {
+      "number": "05818",
+      "name": "DBB APDJ SPECIA",
+      "src_code": "DBB",
+      "src_name": "DHUBRI",
+      "dest_code": "APDJ",
+      "dest_name": "ALIPUR DUAR JN",
+      "departure": "05:45:00",
+      "arrival": "08:45:00",
+      "distance": 102
+    }
+  ],
+  "rny-dbrg": [
+    {
+      "number": "05967",
+      "name": "RNY DBRG SPECIA",
+      "src_code": "RNY",
+      "src_name": "RANGIYA JN",
+      "dest_code": "DBRG",
+      "dest_name": "DIBRUGARH",
+      "departure": "05:45:00",
+      "arrival": "20:15:00",
+      "distance": 604
+    }
+  ],
+  "dbrg-rny": [
+    {
+      "number": "05968",
+      "name": "DBRG RNY SPECIA",
+      "src_code": "DBRG",
+      "src_name": "DIBRUGARH",
+      "dest_code": "RNY",
+      "dest_name": "RANGIYA JN",
+      "departure": "05:00:00",
+      "arrival": "18:20:00",
+      "distance": 604
+    }
+  ],
+  "ms-ten": [
+    {
+      "number": "06063",
+      "name": "TIRUNELVELI EXP",
+      "src_code": "MS",
+      "src_name": "CHENNAI EGMORE",
+      "dest_code": "TEN",
+      "dest_name": "TIRUNELVELI",
+      "departure": "21:05:00",
+      "arrival": "09:45:00",
+      "distance": 653
+    }
+  ],
+  "ten-ms": [
+    {
+      "number": "06064",
+      "name": "TEN CHENNAI EXP",
+      "src_code": "TEN",
+      "src_name": "TIRUNELVELI",
+      "dest_code": "MS",
+      "dest_name": "CHENNAI EGMORE",
+      "departure": "14:45:00",
+      "arrival": "04:20:00",
+      "distance": 653
+    }
+  ],
+  "mas-ers": [
+    {
+      "number": "06065",
+      "name": "MAS ERS EXP",
+      "src_code": "MAS",
+      "src_name": "CHENNAI CENTRAL",
+      "dest_code": "ERS",
+      "dest_name": "ERNAKULAM JN",
+      "departure": "22:30:00",
+      "arrival": "10:50:00",
+      "distance": 702
+    }
+  ],
+  "ers-mas": [
+    {
+      "number": "06066",
+      "name": "CHENNAI EXP",
+      "src_code": "ERS",
+      "src_name": "ERNAKULAM JN",
+      "dest_code": "MAS",
+      "dest_name": "CHENNAI CENTRAL",
+      "departure": "19:00:00",
+      "arrival": "07:15:00",
+      "distance": 702
+    }
+  ],
+  "tlgp-mys": [
+    {
+      "number": "06228",
+      "name": "MYSORE EXP",
+      "src_code": "TLGP",
+      "src_name": "TALGUPPA",
+      "dest_code": "MYS",
+      "dest_name": "MYSORE JN",
+      "departure": "20:15:00",
+      "arrival": "07:00:00",
+      "distance": 373
+    }
+  ],
+  "ghy-kcvl": [
+    {
+      "number": "06335",
+      "name": "GHY KCVL SPECIA",
+      "src_code": "GHY",
+      "src_name": "GUWAHATI",
+      "dest_code": "KCVL",
+      "dest_name": "KOCHUVELI",
+      "departure": "23:25:00",
+      "arrival": "22:30:00",
+      "distance": 3650
+    }
+  ],
+  "kcvl-ghy": [
+    {
+      "number": "06336",
+      "name": "GUWAHATI EXP",
+      "src_code": "KCVL",
+      "src_name": "KOCHUVELI",
+      "dest_code": "GHY",
+      "dest_name": "GUWAHATI",
+      "departure": "12:00:00",
+      "arrival": "08:15:00",
+      "distance": 3650
+    }
+  ],
+  "ypr-pvr": [
+    {
+      "number": "06541",
+      "name": "YPR PVR EXP",
+      "src_code": "YPR",
+      "src_name": "YESVANTPUR JN",
+      "dest_code": "PVR",
+      "dest_name": "PANDHARPUR",
+      "departure": "18:00:00",
+      "arrival": "11:35:00",
+      "distance": 880
+    }
+  ],
+  "pvr-ypr": [
+    {
+      "number": "06542",
+      "name": "PVR YPR SPECIAL",
+      "src_code": "PVR",
+      "src_name": "PANDHARPUR",
+      "dest_code": "YPR",
+      "dest_name": "YESVANTPUR JN",
+      "departure": "13:35:00",
+      "arrival": "06:20:00",
+      "distance": 880
+    }
+  ],
+  "ypr-cbe": [
+    {
+      "number": "06543",
+      "name": "YPR  CBE EXP",
+      "src_code": "YPR",
+      "src_name": "YESVANTPUR JN",
+      "dest_code": "CBE",
+      "dest_name": "COIMBATORE JN",
+      "departure": "23:30:00",
+      "arrival": "07:30:00",
+      "distance": 440
+    }
+  ],
+  "cbe-ypr": [
+    {
+      "number": "06544",
+      "name": "YESVANTPUR EXP",
+      "src_code": "CBE",
+      "src_name": "COIMBATORE JN",
+      "dest_code": "YPR",
+      "dest_name": "YESVANTPUR JN",
+      "departure": "19:30:00",
+      "arrival": "03:15:00",
+      "distance": 440
+    }
+  ],
+  "ubl-vsg": [
+    {
+      "number": "06948",
+      "name": "UBL VSG LINK EX",
+      "src_code": "UBL",
+      "src_name": "HUBLI JN",
+      "dest_code": "VSG",
+      "dest_name": "VASCO DA GAMA",
+      "departure": "23:00:00",
+      "arrival": "06:30:00",
+      "distance": 236
+    }
+  ],
+  "vskp-ndd": [
+    {
+      "number": "07239",
+      "name": "PUSHKARAM SPL",
+      "src_code": "VSKP",
+      "src_name": "VISAKHAPATNAM",
+      "dest_code": "NDD",
+      "dest_name": "NIDADAVOLU JN",
+      "departure": "18:45:00",
+      "arrival": "23:55:00",
+      "distance": 224
+    }
+  ],
+  "tpty-sc": [
+    {
+      "number": "07265",
+      "name": "TPTY SC SPL",
+      "src_code": "TPTY",
+      "src_name": "TIRUPATI",
+      "dest_code": "SC",
+      "dest_name": "SECUNDERABAD JN",
+      "departure": "22:40:00",
+      "arrival": "10:30:00",
+      "distance": 737
+    }
+  ],
+  "mys-tlgp": [
+    {
+      "number": "07301",
+      "name": "TALGUPPA EXP",
+      "src_code": "MYS",
+      "src_name": "MYSORE JN",
+      "dest_code": "TLGP",
+      "dest_name": "TALGUPPA",
+      "departure": "22:30:00",
+      "arrival": "07:15:00",
+      "distance": 373
+    }
+  ],
+  "mas-ubl": [
+    {
+      "number": "07323",
+      "name": "MAS HUBLI EXP",
+      "src_code": "MAS",
+      "src_name": "CHENNAI CENTRAL",
+      "dest_code": "UBL",
+      "dest_name": "HUBLI JN",
+      "departure": "13:15:00",
+      "arrival": "05:00:00",
+      "distance": 710
+    }
+  ],
+  "ubl-mas": [
+    {
+      "number": "07324",
+      "name": "UBL MAS EXP",
+      "src_code": "UBL",
+      "src_name": "HUBLI JN",
+      "dest_code": "MAS",
+      "dest_name": "CHENNAI CENTRAL",
+      "departure": "20:20:00",
+      "arrival": "11:00:00",
+      "distance": 710
+    }
+  ],
+  "coa-hyb": [
+    {
+      "number": "07703",
+      "name": "PUSHKARAM SPL",
+      "src_code": "COA",
+      "src_name": "KAKINADA PORT",
+      "dest_code": "HYB",
+      "dest_name": "HYDERABAD DECAN",
+      "departure": "19:30:00",
+      "arrival": "09:30:00",
+      "distance": 537
+    }
+  ],
+  "hyb-coa": [
+    {
+      "number": "07704",
+      "name": "PUSHKARAM SPL",
+      "src_code": "HYB",
+      "src_name": "HYDERABAD DECAN",
+      "dest_code": "COA",
+      "dest_name": "KAKINADA PORT",
+      "departure": "15:45:00",
+      "arrival": "04:45:00",
+      "distance": 537
+    }
+  ],
+  "che-hyb": [
+    {
+      "number": "07707",
+      "name": "PUSHKARAM SPL",
+      "src_code": "CHE",
+      "src_name": "SRIKAKULAM ROAD",
+      "dest_code": "HYB",
+      "dest_name": "HYDERABAD DECAN",
+      "departure": "13:15:00",
+      "arrival": "08:30:00",
+      "distance": 841
+    }
+  ],
+  "hyb-che": [
+    {
+      "number": "07708",
+      "name": "PUSHKARAM SPL",
+      "src_code": "HYB",
+      "src_name": "HYDERABAD DECAN",
+      "dest_code": "CHE",
+      "dest_name": "SRIKAKULAM ROAD",
+      "departure": "16:00:00",
+      "arrival": "10:15:00",
+      "distance": 841
+    }
+  ],
+  "pvp-dmm": [
+    {
+      "number": "07710",
+      "name": "PUSHKARAM SPL",
+      "src_code": "PVP",
+      "src_name": "PARVATIPURAM",
+      "dest_code": "DMM",
+      "dest_name": "DHARMAVARAM JN",
+      "departure": "18:45:00",
+      "arrival": "16:25:00",
+      "distance": 1039
+    }
+  ],
+  "dmm-vskp": [
+    {
+      "number": "07712",
+      "name": "PUSHKARAM SPL",
+      "src_code": "DMM",
+      "src_name": "DHARMAVARAM JN",
+      "dest_code": "VSKP",
+      "dest_name": "VISAKHAPATNAM",
+      "departure": "19:55:00",
+      "arrival": "17:00:00",
+      "distance": 861
+    }
+  ],
+  "akp-mtm": [
+    {
+      "number": "07713",
+      "name": "PUSHKARAM SPL",
+      "src_code": "AKP",
+      "src_name": "ANAKAPALLE",
+      "dest_code": "MTM",
+      "dest_name": "MACHILIPATNAM",
+      "departure": "19:00:00",
+      "arrival": "04:00:00",
+      "distance": 338
+    }
+  ],
+  "bza-vskp": [
+    {
+      "number": "07714",
+      "name": "PUSHKARAM SPL",
+      "src_code": "BZA",
+      "src_name": "VIJAYAWADA JN",
+      "dest_code": "VSKP",
+      "dest_name": "VISAKHAPATNAM",
+      "departure": "23:00:00",
+      "arrival": "06:30:00",
+      "distance": 351
+    }
+  ],
+  "tpty-rjy": [
+    {
+      "number": "07717",
+      "name": "PUSHKARAM SPL",
+      "src_code": "TPTY",
+      "src_name": "TIRUPATI",
+      "dest_code": "RJY",
+      "dest_name": "RAJAHMUNDRY",
+      "departure": "19:00:00",
+      "arrival": "06:45:00",
+      "distance": 536
+    }
+  ],
+  "rjy-tpty": [
+    {
+      "number": "07718",
+      "name": "PUSHKARAM SPL",
+      "src_code": "RJY",
+      "src_name": "RAJAHMUNDRY",
+      "dest_code": "TPTY",
+      "dest_name": "TIRUPATI",
+      "departure": "10:00:00",
+      "arrival": "22:00:00",
+      "distance": 536
+    }
+  ],
+  "bdcr-sc": [
+    {
+      "number": "07719",
+      "name": "PUSHKARAM SPL",
+      "src_code": "BDCR",
+      "src_name": "BHADRACHALAM RD",
+      "dest_code": "SC",
+      "dest_name": "SECUNDERABAD JN",
+      "departure": "21:15:00",
+      "arrival": "03:30:00",
+      "distance": 282
+    }
+  ],
+  "sc-bdcr": [
+    {
+      "number": "07720",
+      "name": "PUSHKARAM SPL",
+      "src_code": "SC",
+      "src_name": "SECUNDERABAD JN",
+      "dest_code": "BDCR",
+      "dest_name": "BHADRACHALAM RD",
+      "departure": "23:10:00",
+      "arrival": "04:30:00",
+      "distance": 282
+    }
+  ],
+  "tpty-vzm": [
+    {
+      "number": "07723",
+      "name": "PUSHKARAM SPL",
+      "src_code": "TPTY",
+      "src_name": "TIRUPATI",
+      "dest_code": "VZM",
+      "dest_name": "VIZIANAGRAM JN",
+      "departure": "22:30:00",
+      "arrival": "15:35:00",
+      "distance": 797
+    }
+  ],
+  "vzm-tpty": [
+    {
+      "number": "07724",
+      "name": "PUSHKARAM SPL",
+      "src_code": "VZM",
+      "src_name": "VIZIANAGRAM JN",
+      "dest_code": "TPTY",
+      "dest_name": "TIRUPATI",
+      "departure": "16:45:00",
+      "arrival": "11:45:00",
+      "distance": 797
+    }
+  ],
+  "puri-hwh": [
+    {
+      "number": "08010",
+      "name": "PURI HWH SPECIA",
+      "src_code": "PURI",
+      "src_name": "PURI",
+      "dest_code": "HWH",
+      "dest_name": "HOWRAH JN",
+      "departure": "21:15:00",
+      "arrival": "10:30:00",
+      "distance": 502
+    }
+  ],
+  "bsp-bgkt": [
+    {
+      "number": "08243",
+      "name": "BSP BGKTSPECIAL",
+      "src_code": "BSP",
+      "src_name": "BILASPUR JN",
+      "dest_code": "BGKT",
+      "dest_name": "BHAGAT KI KOTHI",
+      "departure": "18:05:00",
+      "arrival": "05:10:00",
+      "distance": 1818
+    }
+  ],
+  "bgkt-bsp": [
+    {
+      "number": "08244",
+      "name": "BGKT BSP SPL",
+      "src_code": "BGKT",
+      "src_name": "BHAGAT KI KOTHI",
+      "dest_code": "BSP",
+      "dest_name": "BILASPUR JN",
+      "departure": "00:05:00",
+      "arrival": "12:45:00",
+      "distance": 1818
+    }
+  ],
+  "bsp-bkn": [
+    {
+      "number": "08245",
+      "name": "BSP BKN SPECIAL",
+      "src_code": "BSP",
+      "src_name": "BILASPUR JN",
+      "dest_code": "BKN",
+      "dest_name": "BIKANER JN",
+      "departure": "18:05:00",
+      "arrival": "05:50:00",
+      "distance": 1884
+    }
+  ],
+  "bkn-bsp": [
+    {
+      "number": "08246",
+      "name": "BKN BSP SPL",
+      "src_code": "BKN",
+      "src_name": "BIKANER JN",
+      "dest_code": "BSP",
+      "dest_name": "BILASPUR JN",
+      "departure": "23:30:00",
+      "arrival": "12:45:00",
+      "distance": 1884
+    }
+  ],
+  "bsp-pune": [
+    {
+      "number": "08295",
+      "name": "BSP PUNE SPL",
+      "src_code": "BSP",
+      "src_name": "BILASPUR JN",
+      "dest_code": "PUNE",
+      "dest_name": "PUNE JN",
+      "departure": "12:30:00",
+      "arrival": "11:45:00",
+      "distance": 1300
+    }
+  ],
+  "sbp-ypr": [
+    {
+      "number": "08301",
+      "name": "SBP YPR SPECIAL",
+      "src_code": "SBP",
+      "src_name": "SAMBALPUR",
+      "dest_code": "YPR",
+      "dest_name": "YESVANTPUR JN",
+      "departure": "08:50:00",
+      "arrival": "16:30:00",
+      "distance": 1584
+    }
+  ],
+  "ypr-sbp": [
+    {
+      "number": "08302",
+      "name": "YPR SBP EXP",
+      "src_code": "YPR",
+      "src_name": "YESVANTPUR JN",
+      "dest_code": "SBP",
+      "dest_name": "SAMBALPUR",
+      "departure": "00:30:00",
+      "arrival": "06:15:00",
+      "distance": 1584
+    }
+  ],
+  "puri-src": [
+    {
+      "number": "08401",
+      "name": "PURI SRC SPL",
+      "src_code": "PURI",
+      "src_name": "PURI",
+      "dest_code": "SRC",
+      "dest_name": "SANTRAGACHI JN",
+      "departure": "21:25:00",
+      "arrival": "06:30:00",
+      "distance": 494
+    }
+  ],
+  "src-puri": [
+    {
+      "number": "08402",
+      "name": "SRC PURI  SPL",
+      "src_code": "SRC",
+      "src_name": "SANTRAGACHI JN",
+      "dest_code": "PURI",
+      "dest_name": "PURI",
+      "departure": "19:00:00",
+      "arrival": "04:00:00",
+      "distance": 494
+    }
+  ],
+  "bbs-pnbe": [
+    {
+      "number": "08449",
+      "name": "BBS PNBE SPL",
+      "src_code": "BBS",
+      "src_name": "BHUBANESWAR",
+      "dest_code": "PNBE",
+      "dest_name": "PATNA JN",
+      "departure": "15:30:00",
+      "arrival": "11:40:00",
+      "distance": 865
+    }
+  ],
+  "pnbe-bbs": [
+    {
+      "number": "08450",
+      "name": "PNBE BBS SPL",
+      "src_code": "PNBE",
+      "src_name": "PATNA JN",
+      "dest_code": "BBS",
+      "dest_name": "BHUBANESWAR",
+      "departure": "14:00:00",
+      "arrival": "07:00:00",
+      "distance": 865
+    }
+  ],
+  "vskp-sc": [
+    {
+      "number": "08501",
+      "name": "VSKP SC SPL",
+      "src_code": "VSKP",
+      "src_name": "VISAKHAPATNAM",
+      "dest_code": "SC",
+      "dest_name": "SECUNDERABAD JN",
+      "departure": "23:00:00",
+      "arrival": "11:45:00",
+      "distance": 701
+    }
+  ],
+  "sc-vskp": [
+    {
+      "number": "08502",
+      "name": "SC VSKP SPL",
+      "src_code": "SC",
+      "src_name": "SECUNDERABAD JN",
+      "dest_code": "VSKP",
+      "dest_name": "VISAKHAPATNAM",
+      "departure": "16:30:00",
+      "arrival": "06:30:00",
+      "distance": 701
+    }
+  ],
+  "bsp-svdk": [
+    {
+      "number": "08891",
+      "name": "BSP SVDK SPL",
+      "src_code": "BSP",
+      "src_name": "BILASPUR JN",
+      "dest_code": "SVDK",
+      "dest_name": "SHMATA VD KATRA",
+      "departure": "17:15:00",
+      "arrival": "03:40:00",
+      "distance": 1792
+    }
+  ],
+  "svdk-bsp": [
+    {
+      "number": "08892",
+      "name": "SVDK BSP SPL",
+      "src_code": "SVDK",
+      "src_name": "SHMATA VD KATRA",
+      "dest_code": "BSP",
+      "dest_name": "BILASPUR JN",
+      "departure": "11:00:00",
+      "arrival": "23:20:00",
+      "distance": 1792
+    }
+  ],
+  "ndt-udz": [
+    {
+      "number": "09607",
+      "name": "NDT UDZ SPL",
+      "src_code": "NDT",
+      "src_name": "NATHDWARA",
+      "dest_code": "UDZ",
+      "dest_name": "UDAIPUR CITY",
+      "departure": "06:15:00",
+      "arrival": "09:05:00",
+      "distance": 58
+    }
+  ],
+  "udz-ndt": [
+    {
+      "number": "09608",
+      "name": "UDZ NDT SPL",
+      "src_code": "UDZ",
+      "src_name": "UDAIPUR CITY",
+      "dest_code": "NDT",
+      "dest_name": "NATHDWARA",
+      "departure": "16:05:00",
+      "arrival": "18:40:00",
+      "distance": 58
+    }
+  ],
+  "aii-dee": [
+    {
+      "number": "09627",
+      "name": "AII DEE SF SPL",
+      "src_code": "AII",
+      "src_name": "AJMER JN",
+      "dest_code": "DEE",
+      "dest_name": "DELHI S ROHILLA",
+      "departure": "05:45:00",
+      "arrival": "11:35:00",
+      "distance": 373
+    }
+  ],
+  "dee-aii": [
+    {
+      "number": "09628",
+      "name": "DEE AII SF SPL",
+      "src_code": "DEE",
+      "src_name": "DELHI S ROHILLA",
+      "dest_code": "AII",
+      "dest_name": "AJMER JN",
+      "departure": "16:00:00",
+      "arrival": "22:05:00",
+      "distance": 373
+    }
+  ],
+  "jp-udz": [
+    {
+      "number": "09721",
+      "name": "JP UDZ SF SPL",
+      "src_code": "JP",
+      "src_name": "JAIPUR",
+      "dest_code": "UDZ",
+      "dest_name": "UDAIPUR CITY",
+      "departure": "06:40:00",
+      "arrival": "13:45:00",
+      "distance": 430
+    }
+  ],
+  "udz-jp": [
+    {
+      "number": "09722",
+      "name": "UDZ JP SF SPL",
+      "src_code": "UDZ",
+      "src_name": "UDAIPUR CITY",
+      "dest_code": "JP",
+      "dest_name": "JAIPUR",
+      "departure": "14:15:00",
+      "arrival": "21:15:00",
+      "distance": 430
+    }
+  ],
+  "kota-nzm": [
+    {
+      "number": "09807",
+      "name": "KOTA NZM SUP SP",
+      "src_code": "KOTA",
+      "src_name": "KOTA JN",
+      "dest_code": "NZM",
+      "dest_name": "H NIZAMUDDIN",
+      "departure": "21:10:00",
+      "arrival": "04:25:00",
+      "distance": 458
+    }
+  ],
+  "nzm-kota": [
+    {
+      "number": "09808",
+      "name": "NZM KOTA SF SPL",
+      "src_code": "NZM",
+      "src_name": "H NIZAMUDDIN",
+      "dest_code": "KOTA",
+      "dest_name": "KOTA JN",
+      "departure": "05:15:00",
+      "arrival": "13:15:00",
+      "distance": 458
+    }
+  ],
+  "btc-jbp": [
+    {
+      "number": "10001",
+      "name": "SATPURA EXPRESS",
+      "src_code": "BTC",
+      "src_name": "BALAGHAT JN",
+      "dest_code": "JBP",
+      "dest_name": "JABALPUR",
+      "departure": "12:45:00",
+      "arrival": "19:35:00",
+      "distance": 187
+    }
+  ],
+  "jbp-btc": [
+    {
+      "number": "10002",
+      "name": "SATPURA EXPRESS",
+      "src_code": "JBP",
+      "src_name": "JABALPUR",
+      "dest_code": "BTC",
+      "dest_name": "BALAGHAT JN",
+      "departure": "05:30:00",
+      "arrival": "12:10:00",
+      "distance": 187
+    }
+  ],
+  "cstm-mao": [
+    {
+      "number": "10103",
+      "name": "MANDOVI EXPRESS",
+      "src_code": "CSTM",
+      "src_name": "MUMBAI CST",
+      "dest_code": "MAO",
+      "dest_name": "MADGAON",
+      "departure": "07:10:00",
+      "arrival": "20:10:00",
+      "distance": 765
+    },
+    {
+      "number": "10111",
+      "name": "KONKAN KANYA EX",
+      "src_code": "CSTM",
+      "src_name": "MUMBAI CST",
+      "dest_code": "MAO",
+      "dest_name": "MADGAON",
+      "departure": "23:05:00",
+      "arrival": "12:30:00",
+      "distance": 765
+    }
+  ],
+  "mao-cstm": [
+    {
+      "number": "10104",
+      "name": "MANDOVI EXPRESS",
+      "src_code": "MAO",
+      "src_name": "MADGAON",
+      "dest_code": "CSTM",
+      "dest_name": "MUMBAI CST",
+      "departure": "08:30:00",
+      "arrival": "21:40:00",
+      "distance": 765
+    },
+    {
+      "number": "10112",
+      "name": "KONKAN KANYA EX",
+      "src_code": "MAO",
+      "src_name": "MADGAON",
+      "dest_code": "CSTM",
+      "dest_name": "MUMBAI CST",
+      "departure": "16:45:00",
+      "arrival": "05:50:00",
+      "distance": 765
+    }
+  ],
+  "mao-ers": [
+    {
+      "number": "10215",
+      "name": "MADGAON ERS EXP",
+      "src_code": "MAO",
+      "src_name": "MADGAON",
+      "dest_code": "ERS",
+      "dest_name": "ERNAKULAM JN",
+      "departure": "21:00:00",
+      "arrival": "11:20:00",
+      "distance": 850
+    }
+  ],
+  "ers-mao": [
+    {
+      "number": "10216",
+      "name": "MADGAON EXPRESS",
+      "src_code": "ERS",
+      "src_name": "ERNAKULAM JN",
+      "dest_code": "MAO",
+      "dest_name": "MADGAON",
+      "departure": "13:55:00",
+      "arrival": "03:30:00",
+      "distance": 850
+    }
+  ],
+  "dr-swv": [
+    {
+      "number": "11003",
+      "name": "RAJYA RANI EXP",
+      "src_code": "DR",
+      "src_name": "DADAR",
+      "dest_code": "SWV",
+      "dest_name": "SAWANTWADI ROAD",
+      "departure": "00:05:00",
+      "arrival": "12:10:00",
+      "distance": 647
+    }
+  ],
+  "swv-dr": [
+    {
+      "number": "11004",
+      "name": "RAJYA RANI EXP",
+      "src_code": "SWV",
+      "src_name": "SAWANTWADI ROAD",
+      "dest_code": "DR",
+      "dest_name": "DADAR",
+      "departure": "17:30:00",
+      "arrival": "06:45:00",
+      "distance": 647
+    }
+  ],
+  "dr-pdy": [
+    {
+      "number": "11005",
+      "name": "PUDUCHERRY EXP",
+      "src_code": "DR",
+      "src_name": "DADAR",
+      "dest_code": "PDY",
+      "dest_name": "PUDUCHERRY",
+      "departure": "21:30:00",
+      "arrival": "07:50:00",
+      "distance": 1643
+    }
+  ],
+  "pdy-dr": [
+    {
+      "number": "11006",
+      "name": "CHALUKYA  EXP",
+      "src_code": "PDY",
+      "src_name": "PUDUCHERRY",
+      "dest_code": "DR",
+      "dest_name": "DADAR",
+      "departure": "20:30:00",
+      "arrival": "05:45:00",
+      "distance": 1643
+    }
+  ],
+  "cstm-pune": [
+    {
+      "number": "11007",
+      "name": "DECCAN EXPRESS",
+      "src_code": "CSTM",
+      "src_name": "MUMBAI CST",
+      "dest_code": "PUNE",
+      "dest_name": "PUNE JN",
+      "departure": "07:00:00",
+      "arrival": "11:05:00",
+      "distance": 192
+    },
+    {
+      "number": "11009",
+      "name": "SINHAGAD EXP",
+      "src_code": "CSTM",
+      "src_name": "MUMBAI CST",
+      "dest_code": "PUNE",
+      "dest_name": "PUNE JN",
+      "departure": "14:30:00",
+      "arrival": "18:40:00",
+      "distance": 192
+    }
+  ],
+  "pune-cstm": [
+    {
+      "number": "11008",
+      "name": "DECCAN EXPRESS",
+      "src_code": "PUNE",
+      "src_name": "PUNE JN",
+      "dest_code": "CSTM",
+      "dest_name": "MUMBAI CST",
+      "departure": "15:30:00",
+      "arrival": "19:35:00",
+      "distance": 192
+    },
+    {
+      "number": "11010",
+      "name": "SINHAGAD EXP",
+      "src_code": "PUNE",
+      "src_name": "PUNE JN",
+      "dest_code": "CSTM",
+      "dest_name": "MUMBAI CST",
+      "departure": "06:05:00",
+      "arrival": "09:53:00",
+      "distance": 192
+    }
+  ],
+  "ltt-ned": [
+    {
+      "number": "11011",
+      "name": "LTT NANDED EXP",
+      "src_code": "LTT",
+      "src_name": "LOKMANYATILAK T",
+      "dest_code": "NED",
+      "dest_name": "H SAHIB NANDED",
+      "departure": "12:05:00",
+      "arrival": "04:45:00",
+      "distance": 733
+    }
+  ],
+  "ned-ltt": [
+    {
+      "number": "11012",
+      "name": "NED LTT EXPRESS",
+      "src_code": "NED",
+      "src_name": "H SAHIB NANDED",
+      "dest_code": "LTT",
+      "dest_name": "LOKMANYATILAK T",
+      "departure": "06:30:00",
+      "arrival": "23:45:00",
+      "distance": 733
+    }
+  ],
+  "ltt-cbe": [
+    {
+      "number": "11013",
+      "name": "COIMBATORE EXP",
+      "src_code": "LTT",
+      "src_name": "LOKMANYATILAK T",
+      "dest_code": "CBE",
+      "dest_name": "COIMBATORE JN",
+      "departure": "22:35:00",
+      "arrival": "07:00:00",
+      "distance": 1518
+    }
+  ],
+  "cbe-ltt": [
+    {
+      "number": "11014",
+      "name": "LOKMANYA TT EXP",
+      "src_code": "CBE",
+      "src_name": "COIMBATORE JN",
+      "dest_code": "LTT",
+      "dest_name": "LOKMANYATILAK T",
+      "departure": "08:45:00",
+      "arrival": "14:30:00",
+      "distance": 1518
+    }
+  ],
+  "ltt-gkp": [
+    {
+      "number": "11015",
+      "name": "KUSHINAGAR EXP",
+      "src_code": "LTT",
+      "src_name": "LOKMANYATILAK T",
+      "dest_code": "GKP",
+      "dest_name": "GORAKHPUR JN",
+      "departure": "22:45:00",
+      "arrival": "07:10:00",
+      "distance": 1682
+    },
+    {
+      "number": "11055",
+      "name": "GODAN EXPRESS",
+      "src_code": "LTT",
+      "src_name": "LOKMANYATILAK T",
+      "dest_code": "GKP",
+      "dest_name": "GORAKHPUR JN",
+      "departure": "10:55:00",
+      "arrival": "20:30:00",
+      "distance": 1733
+    }
+  ],
+  "gkp-ltt": [
+    {
+      "number": "11016",
+      "name": "KUSHINAGAR EXP",
+      "src_code": "GKP",
+      "src_name": "GORAKHPUR JN",
+      "dest_code": "LTT",
+      "dest_name": "LOKMANYATILAK T",
+      "departure": "19:00:00",
+      "arrival": "04:20:00",
+      "distance": 1682
+    },
+    {
+      "number": "11056",
+      "name": "GODAN EXPRESS",
+      "src_code": "GKP",
+      "src_name": "GORAKHPUR JN",
+      "dest_code": "LTT",
+      "dest_name": "LOKMANYATILAK T",
+      "departure": "06:25:00",
+      "arrival": "15:55:00",
+      "distance": 1733
+    }
+  ],
+  "ltt-kik": [
+    {
+      "number": "11017",
+      "name": "LTT KARAIKAL EX",
+      "src_code": "LTT",
+      "src_name": "LOKMANYATILAK T",
+      "dest_code": "KIK",
+      "dest_name": "KARAIKAL",
+      "departure": "12:05:00",
+      "arrival": "18:45:00",
+      "distance": 1634
+    }
+  ],
+  "kik-ltt": [
+    {
+      "number": "11018",
+      "name": "KIK LTT EXPRESS",
+      "src_code": "KIK",
+      "src_name": "KARAIKAL",
+      "dest_code": "LTT",
+      "dest_name": "LOKMANYATILAK T",
+      "departure": "14:00:00",
+      "arrival": "23:45:00",
+      "distance": 1634
+    }
+  ],
+  "cstm-bbs": [
+    {
+      "number": "11019",
+      "name": "KONARK EXPRESS",
+      "src_code": "CSTM",
+      "src_name": "MUMBAI CST",
+      "dest_code": "BBS",
+      "dest_name": "BHUBANESWAR",
+      "departure": "15:10:00",
+      "arrival": "04:25:00",
+      "distance": 1932
+    }
+  ],
+  "bbs-cstm": [
+    {
+      "number": "11020",
+      "name": "KONARK EXPRESS",
+      "src_code": "BBS",
+      "src_name": "BHUBANESWAR",
+      "dest_code": "CSTM",
+      "dest_name": "MUMBAI CST",
+      "departure": "15:25:00",
+      "arrival": "03:55:00",
+      "distance": 1932
+    }
+  ],
+  "dr-ten": [
+    {
+      "number": "11021",
+      "name": "TIRUNELVELI EXP",
+      "src_code": "DR",
+      "src_name": "DADAR",
+      "dest_code": "TEN",
+      "dest_name": "TIRUNELVELI",
+      "departure": "21:30:00",
+      "arrival": "11:45:00",
+      "distance": 1854
+    }
+  ],
+  "ten-dr": [
+    {
+      "number": "11022",
+      "name": "CHALUKYA  EXP",
+      "src_code": "TEN",
+      "src_name": "TIRUNELVELI",
+      "dest_code": "DR",
+      "dest_name": "DADAR",
+      "departure": "14:45:00",
+      "arrival": "05:45:00",
+      "distance": 1854
+    }
+  ],
+  "cstm-kop": [
+    {
+      "number": "11023",
+      "name": "SAHYADRI EXPRES",
+      "src_code": "CSTM",
+      "src_name": "MUMBAI CST",
+      "dest_code": "KOP",
+      "dest_name": "C SHAHUMHARAJ T",
+      "departure": "17:50:00",
+      "arrival": "06:05:00",
+      "distance": 518
+    },
+    {
+      "number": "11029",
+      "name": "KOYNA EXPRESS",
+      "src_code": "CSTM",
+      "src_name": "MUMBAI CST",
+      "dest_code": "KOP",
+      "dest_name": "C SHAHUMHARAJ T",
+      "departure": "08:40:00",
+      "arrival": "20:25:00",
+      "distance": 518
+    }
+  ],
+  "kop-cstm": [
+    {
+      "number": "11024",
+      "name": "SAHYADRI EXP",
+      "src_code": "KOP",
+      "src_name": "C SHAHUMHARAJ T",
+      "dest_code": "CSTM",
+      "dest_name": "MUMBAI CST",
+      "departure": "22:50:00",
+      "arrival": "11:50:00",
+      "distance": 518
+    },
+    {
+      "number": "11030",
+      "name": "KOYNA EXPRESS",
+      "src_code": "KOP",
+      "src_name": "C SHAHUMHARAJ T",
+      "dest_code": "CSTM",
+      "dest_name": "MUMBAI CST",
+      "departure": "07:55:00",
+      "arrival": "20:15:00",
+      "distance": 518
+    }
+  ],
+  "bsl-pune": [
+    {
+      "number": "11025",
+      "name": "BSL PUNE EXP",
+      "src_code": "BSL",
+      "src_name": "BHUSAVAL JN",
+      "dest_code": "PUNE",
+      "dest_name": "PUNE JN",
+      "departure": "00:25:00",
+      "arrival": "12:05:00",
+      "distance": 548
+    }
+  ],
+  "pune-bsl": [
+    {
+      "number": "11026",
+      "name": "PUNE BSL EXP",
+      "src_code": "PUNE",
+      "src_name": "PUNE JN",
+      "dest_code": "BSL",
+      "dest_name": "BHUSAVAL JN",
+      "departure": "11:45:00",
+      "arrival": "21:50:00",
+      "distance": 548
+    }
+  ],
+  "cstm-mas": [
+    {
+      "number": "11027",
+      "name": "CHENNAI MAIL",
+      "src_code": "CSTM",
+      "src_name": "MUMBAI CST",
+      "dest_code": "MAS",
+      "dest_name": "CHENNAI CENTRAL",
+      "departure": "23:45:00",
+      "arrival": "04:25:00",
+      "distance": 1284
+    },
+    {
+      "number": "11041",
+      "name": "CSTM CHENNAI EX",
+      "src_code": "CSTM",
+      "src_name": "MUMBAI CST",
+      "dest_code": "MAS",
+      "dest_name": "CHENNAI CENTRAL",
+      "departure": "14:00:00",
+      "arrival": "16:45:00",
+      "distance": 1284
+    }
+  ],
+  "mas-cstm": [
+    {
+      "number": "11028",
+      "name": "MUMBAI MAIL",
+      "src_code": "MAS",
+      "src_name": "CHENNAI CENTRAL",
+      "dest_code": "CSTM",
+      "dest_name": "MUMBAI CST",
+      "departure": "22:50:00",
+      "arrival": "03:45:00",
+      "distance": 1284
+    },
+    {
+      "number": "11042",
+      "name": "MUMBAI EXPRESS",
+      "src_code": "MAS",
+      "src_name": "CHENNAI CENTRAL",
+      "dest_code": "CSTM",
+      "dest_name": "MUMBAI CST",
+      "departure": "11:55:00",
+      "arrival": "13:35:00",
+      "distance": 1284
+    }
+  ],
+  "sur-bjp": [
+    {
+      "number": "11031",
+      "name": "SUR BIJAPUR EXP",
+      "src_code": "SUR",
+      "src_name": "SOLAPUR JN",
+      "dest_code": "BJP",
+      "dest_name": "BIJAPUR",
+      "departure": "10:05:00",
+      "arrival": "12:20:00",
+      "distance": 109
+    }
+  ],
+  "bjp-sur": [
+    {
+      "number": "11032",
+      "name": "BJP SUR EXP",
+      "src_code": "BJP",
+      "src_name": "BIJAPUR",
+      "dest_code": "SUR",
+      "dest_name": "SOLAPUR JN",
+      "departure": "14:50:00",
+      "arrival": "17:40:00",
+      "distance": 109
+    }
+  ],
+  "pune-dbg": [
+    {
+      "number": "11033",
+      "name": "DARBHANGA EXP",
+      "src_code": "PUNE",
+      "src_name": "PUNE JN",
+      "dest_code": "DBG",
+      "dest_name": "DARBHANGA JN",
+      "departure": "16:15:00",
+      "arrival": "06:45:00",
+      "distance": 1947
+    }
+  ],
+  "dbg-pune": [
+    {
+      "number": "11034",
+      "name": "DBG PUNE EXP",
+      "src_code": "DBG",
+      "src_name": "DARBHANGA JN",
+      "dest_code": "PUNE",
+      "dest_name": "PUNE JN",
+      "departure": "17:00:00",
+      "arrival": "08:05:00",
+      "distance": 1947
+    }
+  ],
+  "dr-mys": [
+    {
+      "number": "11035",
+      "name": "SHARAVATHI EXP",
+      "src_code": "DR",
+      "src_name": "DADAR",
+      "dest_code": "MYS",
+      "dest_name": "MYSORE JN",
+      "departure": "21:30:00",
+      "arrival": "21:40:00",
+      "distance": 1212
+    }
+  ],
+  "mys-dr": [
+    {
+      "number": "11036",
+      "name": "SHARAVATI  EXP",
+      "src_code": "MYS",
+      "src_name": "MYSORE JN",
+      "dest_code": "DR",
+      "dest_name": "DADAR",
+      "departure": "06:30:00",
+      "arrival": "05:45:00",
+      "distance": 1212
+    }
+  ],
+  "pune-gkp": [
+    {
+      "number": "11037",
+      "name": "PA GORAKHPUR EX",
+      "src_code": "PUNE",
+      "src_name": "PUNE JN",
+      "dest_code": "GKP",
+      "dest_name": "GORAKHPUR JN",
+      "departure": "16:15:00",
+      "arrival": "01:20:00",
+      "distance": 1771
+    }
+  ],
+  "gkp-pune": [
+    {
+      "number": "11038",
+      "name": "GKP PUNE EXPRES",
+      "src_code": "GKP",
+      "src_name": "GORAKHPUR JN",
+      "dest_code": "PUNE",
+      "dest_name": "PUNE JN",
+      "departure": "15:30:00",
+      "arrival": "04:05:00",
+      "distance": 1771
+    }
+  ],
+  "bsl-g": [
+    {
+      "number": "11039",
+      "name": "MAHARASHTRA EXP",
+      "src_code": "BSL",
+      "src_name": "BHUSAVAL JN",
+      "dest_code": "G",
+      "dest_name": "GONDIA JN",
+      "departure": "13:35:00",
+      "arrival": "20:15:00",
+      "distance": 1346
+    }
+  ],
+  "dd-kop": [
+    {
+      "number": "11040",
+      "name": "MAHARASHTRA EXP",
+      "src_code": "DD",
+      "src_name": "DAUND JN",
+      "dest_code": "KOP",
+      "dest_name": "C SHAHUMHARAJ T",
+      "departure": "05:10:00",
+      "arrival": "12:45:00",
+      "distance": 1346
+    }
+  ],
+  "ltt-mdu": [
+    {
+      "number": "11043",
+      "name": "MADURAI EXPRESS",
+      "src_code": "LTT",
+      "src_name": "LOKMANYATILAK T",
+      "dest_code": "MDU",
+      "dest_name": "MADURAI JN",
+      "departure": "00:15:00",
+      "arrival": "11:50:00",
+      "distance": 1703
+    }
+  ],
+  "mdu-ltt": [
+    {
+      "number": "11044",
+      "name": "LOKAMANYA TT EX",
+      "src_code": "MDU",
+      "src_name": "MADURAI JN",
+      "dest_code": "LTT",
+      "dest_name": "LOKMANYATILAK T",
+      "departure": "18:00:00",
+      "arrival": "05:45:00",
+      "distance": 1703
+    }
+  ],
+  "kop-dhn": [
+    {
+      "number": "11045",
+      "name": "DIKSHABHOOMI EX",
+      "src_code": "KOP",
+      "src_name": "C SHAHUMHARAJ T",
+      "dest_code": "DHN",
+      "dest_name": "DHANBAD JN",
+      "departure": "23:45:00",
+      "arrival": "12:00:00",
+      "distance": 2967
+    }
+  ],
+  "dhn-kop": [
+    {
+      "number": "11046",
+      "name": "DIKSHABHUMI EXP",
+      "src_code": "DHN",
+      "src_name": "DHANBAD JN",
+      "dest_code": "KOP",
+      "dest_name": "C SHAHUMHARAJ T",
+      "departure": "13:55:00",
+      "arrival": "03:45:00",
+      "distance": 2968
+    }
+  ],
+  "mrj-ubl": [
+    {
+      "number": "11047",
+      "name": "MIRAJ UBL EXP",
+      "src_code": "MRJ",
+      "src_name": "MIRAJ JN",
+      "dest_code": "UBL",
+      "dest_name": "HUBLI JN",
+      "departure": "00:10:00",
+      "arrival": "06:25:00",
+      "distance": 279
+    }
+  ],
+  "ubl-mrj": [
+    {
+      "number": "11048",
+      "name": "UBL MRJ EXPRESS",
+      "src_code": "UBL",
+      "src_name": "HUBLI JN",
+      "dest_code": "MRJ",
+      "dest_name": "MIRAJ JN",
+      "departure": "23:00:00",
+      "arrival": "05:15:00",
+      "distance": 279
+    }
+  ],
+  "adi-kop": [
+    {
+      "number": "11049",
+      "name": "KOLHAPUR EXPRES",
+      "src_code": "ADI",
+      "src_name": "AHMEDABAD JN",
+      "dest_code": "KOP",
+      "dest_name": "C SHAHUMHARAJ T",
+      "departure": "19:25:00",
+      "arrival": "15:25:00",
+      "distance": 961
+    }
+  ],
+  "kop-adi": [
+    {
+      "number": "11050",
+      "name": "AHMEDABAD EXP",
+      "src_code": "KOP",
+      "src_name": "C SHAHUMHARAJ T",
+      "dest_code": "ADI",
+      "dest_name": "AHMEDABAD JN",
+      "departure": "12:50:00",
+      "arrival": "07:45:00",
+      "distance": 961
+    }
+  ],
+  "sur-kop": [
+    {
+      "number": "11051",
+      "name": "SUR KOP EXP",
+      "src_code": "SUR",
+      "src_name": "SOLAPUR JN",
+      "dest_code": "KOP",
+      "dest_name": "C SHAHUMHARAJ T",
+      "departure": "23:35:00",
+      "arrival": "06:20:00",
+      "distance": 315
+    }
+  ],
+  "kop-sur": [
+    {
+      "number": "11052",
+      "name": "KOP SOLAPUR EXP",
+      "src_code": "KOP",
+      "src_name": "C SHAHUMHARAJ T",
+      "dest_code": "SUR",
+      "dest_name": "SOLAPUR JN",
+      "departure": "23:55:00",
+      "arrival": "07:45:00",
+      "distance": 315
+    }
+  ],
+  "ltt-amh": [
+    {
+      "number": "11053",
+      "name": "LTT AZAMGARH EX",
+      "src_code": "LTT",
+      "src_name": "LOKMANYATILAK T",
+      "dest_code": "AMH",
+      "dest_name": "AZAMGARH",
+      "departure": "16:40:00",
+      "arrival": "02:16:00",
+      "distance": 1551
+    }
+  ],
+  "amh-ltt": [
+    {
+      "number": "11054",
+      "name": "AMH LTT EXP",
+      "src_code": "AMH",
+      "src_name": "AZAMGARH",
+      "dest_code": "LTT",
+      "dest_name": "LOKMANYATILAK T",
+      "departure": "05:20:00",
+      "arrival": "12:15:00",
+      "distance": 1551
+    }
+  ],
+  "csn-asr": [
+    {
+      "number": "11057",
+      "name": "AMRITSAR EXPRES",
+      "src_code": "CSN",
+      "src_name": "CHALISGAON JN",
+      "dest_code": "ASR",
+      "dest_name": "AMRITSAR JN",
+      "departure": "06:00:00",
+      "arrival": "16:30:00",
+      "distance": 2046
+    }
+  ],
+  "asr-cstm": [
+    {
+      "number": "11058",
+      "name": "ASR CSTM  EXP",
+      "src_code": "ASR",
+      "src_name": "AMRITSAR JN",
+      "dest_code": "CSTM",
+      "dest_name": "MUMBAI CST",
+      "departure": "08:30:00",
+      "arrival": "04:05:00",
+      "distance": 2046
+    }
+  ],
+  "ltt-cpr": [
+    {
+      "number": "11059",
+      "name": "CHHAPRA EXPRESS",
+      "src_code": "LTT",
+      "src_name": "LOKMANYATILAK T",
+      "dest_code": "CPR",
+      "dest_name": "CHHAPRA",
+      "departure": "10:55:00",
+      "arrival": "21:05:00",
+      "distance": 1772
+    }
+  ],
+  "cpr-ltt": [
+    {
+      "number": "11060",
+      "name": "CPR LTT EXPRESS",
+      "src_code": "CPR",
+      "src_name": "CHHAPRA",
+      "dest_code": "LTT",
+      "dest_name": "LOKMANYATILAK T",
+      "departure": "05:30:00",
+      "arrival": "15:55:00",
+      "distance": 1772
+    }
+  ],
+  "ltt-mfp": [
+    {
+      "number": "11061",
+      "name": "MUZAFFARPUR EXP",
+      "src_code": "LTT",
+      "src_name": "LOKMANYATILAK T",
+      "dest_code": "MFP",
+      "dest_name": "MUZAFFARPUR JN",
+      "departure": "12:15:00",
+      "arrival": "22:30:00",
+      "distance": 1790
+    }
+  ],
+  "mfp-ltt": [
+    {
+      "number": "11062",
+      "name": "MFP LTT EXPRESS",
+      "src_code": "MFP",
+      "src_name": "MUZAFFARPUR JN",
+      "dest_code": "LTT",
+      "dest_name": "LOKMANYATILAK T",
+      "departure": "15:50:00",
+      "arrival": "03:40:00",
+      "distance": 1790
+    }
+  ],
+  "ms-sa": [
+    {
+      "number": "11063",
+      "name": "MS SALEM EXP",
+      "src_code": "MS",
+      "src_name": "CHENNAI EGMORE",
+      "dest_code": "SA",
+      "dest_name": "SALEM JN",
+      "departure": "23:00:00",
+      "arrival": "06:35:00",
+      "distance": 353
+    }
+  ],
+  "sa-ms": [
+    {
+      "number": "11064",
+      "name": "SA CHENNAI EXP",
+      "src_code": "SA",
+      "src_name": "SALEM JN",
+      "dest_code": "MS",
+      "dest_name": "CHENNAI EGMORE",
+      "departure": "21:00:00",
+      "arrival": "04:40:00",
+      "distance": 353
+    }
+  ],
+  "ltt-dbg": [
+    {
+      "number": "11065",
+      "name": "DARBHANGA  EXP",
+      "src_code": "LTT",
+      "src_name": "LOKMANYATILAK T",
+      "dest_code": "DBG",
+      "dest_name": "DARBHANGA JN",
+      "departure": "12:15:00",
+      "arrival": "01:20:00",
+      "distance": 1880
+    }
+  ],
+  "dbg-ltt": [
+    {
+      "number": "11066",
+      "name": "DBG LTT EXPRESS",
+      "src_code": "DBG",
+      "src_name": "DARBHANGA JN",
+      "dest_code": "LTT",
+      "dest_name": "LOKMANYATILAK T",
+      "departure": "13:10:00",
+      "arrival": "03:40:00",
+      "distance": 1880
+    }
+  ],
+  "ltt-fd": [
+    {
+      "number": "11067",
+      "name": "SAKET EXPRESS",
+      "src_code": "LTT",
+      "src_name": "LOKMANYATILAK T",
+      "dest_code": "FD",
+      "dest_name": "FAIZABAD JN",
+      "departure": "05:20:00",
+      "arrival": "09:25:00",
+      "distance": 1505
+    }
+  ],
+  "fd-ltt": [
+    {
+      "number": "11068",
+      "name": "SAKET EXPRESS",
+      "src_code": "FD",
+      "src_name": "FAIZABAD JN",
+      "dest_code": "LTT",
+      "dest_name": "LOKMANYATILAK T",
+      "departure": "15:35:00",
+      "arrival": "21:30:00",
+      "distance": 1505
+    }
+  ],
+  "ltt-ald": [
+    {
+      "number": "11069",
+      "name": "TULSI EXPRESS",
+      "src_code": "LTT",
+      "src_name": "LOKMANYATILAK T",
+      "dest_code": "ALD",
+      "dest_name": "ALLAHABAD JN",
+      "departure": "05:20:00",
+      "arrival": "08:50:00",
+      "distance": 1510
+    }
+  ],
+  "ald-ltt": [
+    {
+      "number": "11070",
+      "name": "TULSI EXPRESS",
+      "src_code": "ALD",
+      "src_name": "ALLAHABAD JN",
+      "dest_code": "LTT",
+      "dest_name": "LOKMANYATILAK T",
+      "departure": "16:15:00",
+      "arrival": "21:30:00",
+      "distance": 1510
+    }
+  ],
+  "ltt-bsb": [
+    {
+      "number": "11071",
+      "name": "KAMAYANI EXPRES",
+      "src_code": "LTT",
+      "src_name": "LOKMANYATILAK T",
+      "dest_code": "BSB",
+      "dest_name": "VARANASI JN",
+      "departure": "12:40:00",
+      "arrival": "19:25:00",
+      "distance": 1639
+    }
+  ],
+  "bsb-ltt": [
+    {
+      "number": "11072",
+      "name": "KAMAYANI EXPRES",
+      "src_code": "BSB",
+      "src_name": "VARANASI JN",
+      "dest_code": "LTT",
+      "dest_name": "LOKMANYATILAK T",
+      "departure": "15:50:00",
+      "arrival": "22:50:00",
+      "distance": 1639
+    }
+  ],
+  "ltt-mas": [
+    {
+      "number": "11073",
+      "name": "LTT CHENNAI  EX",
+      "src_code": "LTT",
+      "src_name": "LOKMANYATILAK T",
+      "dest_code": "MAS",
+      "dest_name": "CHENNAI CENTRAL",
+      "departure": "13:20:00",
+      "arrival": "13:05:00",
+      "distance": 1268
+    }
+  ],
+  "mas-ltt": [
+    {
+      "number": "11074",
+      "name": "CHENNAI LTT EXP",
+      "src_code": "MAS",
+      "src_name": "CHENNAI CENTRAL",
+      "dest_code": "LTT",
+      "dest_name": "LOKMANYATILAK T",
+      "departure": "15:15:00",
+      "arrival": "16:20:00",
+      "distance": 1268
+    }
+  ],
+  "ltt-bidr": [
+    {
+      "number": "11075",
+      "name": "LTT BIDR EXPRES",
+      "src_code": "LTT",
+      "src_name": "LOKMANYATILAK T",
+      "dest_code": "BIDR",
+      "dest_name": "BIDAR",
+      "departure": "12:05:00",
+      "arrival": "04:00:00",
+      "distance": 661
+    }
+  ],
+  "bidr-kmnr": [
+    {
+      "number": "11076",
+      "name": "BIDR LTT EXP",
+      "src_code": "BIDR",
+      "src_name": "BIDAR",
+      "dest_code": "KMNR",
+      "dest_name": "KAMALNAGAR",
+      "departure": "07:30:00",
+      "arrival": "08:24:00",
+      "distance": 62
+    }
+  ]
+}

@@ -135,7 +135,9 @@ CITY_CATALOG: dict[str, CityProfile] = {
 
 
 # Load parsed train database JSON
-DB_TRAINS_PATH = os.path.join(os.path.dirname(__file__), "db_trains.json")
+DB_TRAINS_PATH = os.path.join(os.path.dirname(os.path.dirname(__file__)), "db_trains.json")
+if not os.path.exists(DB_TRAINS_PATH):
+    DB_TRAINS_PATH = os.path.join(os.path.dirname(__file__), "db_trains.json")
 TRAIN_DB: dict[str, list[dict]] = {}
 if os.path.exists(DB_TRAINS_PATH):
     try:

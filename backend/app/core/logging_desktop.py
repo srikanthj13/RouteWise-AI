@@ -8,13 +8,14 @@ from pathlib import Path
 from typing import Any
 
 _SENSITIVE_FIELD_PATTERN = re.compile(
-    r'("(?:sidecar_token|k_db_hex|new_k_db_hex|password|recovery_key|token|authorization)"\s*:\s*")([^"]*)(")',
+    r'("(?:sidecar_token|k_db_hex|new_k_db_hex|password|recovery_key|wrapped_dek_b64|salt_b64|nonce_b64|meta_mac_b64|token|authorization)"\s*:\s*")([^"]*)(")',
     re.IGNORECASE,
 )
 _HEADER_SECRET_PATTERN = re.compile(
     r"((?:x-routewise-sidecar-token|authorization)\s*[:=]\s*)(\S+)",
     re.IGNORECASE,
 )
+_PRAGMA_HEX_KEY_PATTERN = re.compile(r"x'[0-9a-fA-F]{64}'")
 
 
 class SecretRedactionFilter(logging.Filter):
@@ -32,6 +33,7 @@ class SecretRedactionFilter(logging.Filter):
     def redact(self, text: str) -> str:
         result = _SENSITIVE_FIELD_PATTERN.sub(r"\1[REDACTED]\3", text)
         result = _HEADER_SECRET_PATTERN.sub(r"\1[REDACTED]", result)
+        result = _PRAGMA_HEX_KEY_PATTERN.sub("x'[REDACTED]'", result)
         for secret in self._secrets:
             if secret in result:
                 result = result.replace(secret, "[REDACTED]")

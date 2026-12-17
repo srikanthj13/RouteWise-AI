@@ -1,9 +1,16 @@
 mod commands;
+#[allow(dead_code)]
+mod crypto;
+#[allow(dead_code)]
 mod paths;
+#[allow(dead_code)]
 mod protocol;
 mod proxy;
 mod security;
+#[allow(dead_code)]
 mod sidecar;
+#[allow(dead_code)]
+mod vault;
 
 use std::time::Duration;
 use tauri::{Emitter, Manager, RunEvent};
@@ -55,9 +62,11 @@ pub fn run() {
     let app = tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
         .manage(sidecar::SidecarManager::new())
+        .manage(vault::VaultManager::new())
         .invoke_handler(tauri::generate_handler![
             commands::get_desktop_runtime_info,
             commands::get_backend_status,
+            commands::get_vault_status,
             commands::restart_backend,
             commands::sidecar_request,
             commands::open_trusted_external_url
@@ -97,6 +106,9 @@ pub fn run() {
 
     app.run(|app_handle, event| {
         if let RunEvent::Exit = event {
+            if let Some(vault) = app_handle.try_state::<vault::VaultManager>() {
+                vault.clear_keys_sync();
+            }
             if let Some(sidecar) = app_handle.try_state::<sidecar::SidecarManager>() {
                 sidecar.shutdown_blocking(Some(Duration::from_secs(3)));
             }

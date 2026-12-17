@@ -12,9 +12,14 @@ class ItineraryRepository:
 
     async def create(self, itinerary: dict[str, Any]) -> dict[str, Any]:
         if settings.is_desktop_mode:
-            raise DesktopStorageNotConfiguredError(
-                "Desktop persistent itinerary storage is not configured in this phase; in-memory fallback is disabled."
-            )
+            from app.db.vault_context import get_active_vault_manager
+
+            vault = get_active_vault_manager()
+            if vault is None or not vault.is_unlocked:
+                raise DesktopStorageNotConfiguredError(
+                    "Desktop encrypted vault is locked or uninitialized; in-memory fallback is disabled."
+                )
+            return await vault.insert_itinerary(itinerary)
 
         from app.db.mongodb import get_database, is_mongo_enabled
 

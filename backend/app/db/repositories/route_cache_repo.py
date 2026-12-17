@@ -12,9 +12,14 @@ class RouteCacheRepository:
 
     async def get(self, key: str) -> dict[str, Any] | None:
         if settings.is_desktop_mode:
-            raise DesktopStorageNotConfiguredError(
-                "Desktop persistent route cache storage is not configured in this phase; in-memory fallback is disabled."
-            )
+            from app.db.vault_context import get_active_vault_manager
+
+            vault = get_active_vault_manager()
+            if vault is None or not vault.is_unlocked:
+                raise DesktopStorageNotConfiguredError(
+                    "Desktop encrypted vault is locked or uninitialized; in-memory fallback is disabled."
+                )
+            return await vault.get_route_cache(key)
 
         from app.db.mongodb import get_database, is_mongo_enabled
 
@@ -25,9 +30,15 @@ class RouteCacheRepository:
 
     async def upsert(self, key: str, payload: dict[str, Any]) -> None:
         if settings.is_desktop_mode:
-            raise DesktopStorageNotConfiguredError(
-                "Desktop persistent route cache storage is not configured in this phase; in-memory fallback is disabled."
-            )
+            from app.db.vault_context import get_active_vault_manager
+
+            vault = get_active_vault_manager()
+            if vault is None or not vault.is_unlocked:
+                raise DesktopStorageNotConfiguredError(
+                    "Desktop encrypted vault is locked or uninitialized; in-memory fallback is disabled."
+                )
+            await vault.upsert_route_cache(key, payload)
+            return
 
         from app.db.mongodb import get_database, is_mongo_enabled
 

@@ -29,6 +29,10 @@ fn next_req_id(prefix: &str) -> String {
     format!("{prefix}-{n}")
 }
 
+pub fn next_command_id(prefix: &str) -> String {
+    next_req_id(prefix)
+}
+
 fn generate_sidecar_token() -> Result<Zeroizing<String>, String> {
     let mut raw = [0u8; 32];
     getrandom::fill(&mut raw).map_err(|e| format!("CSPRNG token generation failed: {e}"))?;
@@ -65,19 +69,20 @@ pub struct SidecarLaunchConfig {
     pub extra_env: Vec<(String, String)>,
     pub app_data_dir: PathBuf,
     pub logs_dir: PathBuf,
+    pub profiles_dir: PathBuf,
     pub startup_timeout: Duration,
     pub shutdown_timeout: Duration,
 }
 
 struct ActiveSidecar {
     child: Child,
-    stdin: Option<ChildStdin>,
+    stdin: Arc<StdMutex<Option<ChildStdin>>>,
     port: u16,
     #[allow(dead_code)]
     pid: u32,
     token: Zeroizing<String>,
     shutdown_timeout: Duration,
-    frame_rx: mpsc::Receiver<Result<InboundFrame, ProtocolError>>,
+    frame_rx: Arc<AsyncMutex<mpsc::Receiver<Result<InboundFrame, ProtocolError>>>>,
 }
 
 struct SidecarInner {
@@ -90,6 +95,7 @@ struct SidecarInner {
 #[derive(Clone)]
 pub struct SidecarManager {
     lifecycle_lock: Arc<AsyncMutex<()>>,
+    command_lock: Arc<AsyncMutex<()>>,
     state: Arc<StdMutex<SidecarInner>>,
 }
 
@@ -103,6 +109,7 @@ impl SidecarManager {
     pub fn new() -> Self {
         Self {
             lifecycle_lock: Arc::new(AsyncMutex::new(())),
+            command_lock: Arc::new(AsyncMutex::new(())),
             state: Arc::new(StdMutex::new(SidecarInner {
                 status: PublicBackendStatus {
                     status: BackendStateKind::Stopped,
@@ -179,6 +186,8 @@ impl SidecarManager {
             .map_err(|e| format!("Failed creating app_data_dir: {e}"))?;
         fs::create_dir_all(&config.logs_dir)
             .map_err(|e| format!("Failed creating logs_dir: {e}"))?;
+        fs::create_dir_all(&config.profiles_dir)
+            .map_err(|e| format!("Failed creating profiles_dir: {e}"))?;
 
         let mut cmd = Command::new(&config.program);
         cmd.args(&config.args)
@@ -236,6 +245,7 @@ impl SidecarManager {
             token.as_str(),
             config.app_data_dir.to_string_lossy().to_string(),
             config.logs_dir.to_string_lossy().to_string(),
+            config.profiles_dir.to_string_lossy().to_string(),
         );
         let init_bytes = match encode_command_frame(&init_cmd) {
             Ok(bytes) => Zeroizing::new(bytes),
@@ -300,16 +310,97 @@ impl SidecarManager {
             guard.status = ready_status.clone();
             guard.process = Some(ActiveSidecar {
                 child,
-                stdin: Some(stdin),
+                stdin: Arc::new(StdMutex::new(Some(stdin))),
                 port,
                 pid,
                 token,
                 shutdown_timeout: config.shutdown_timeout,
-                frame_rx,
+                frame_rx: Arc::new(AsyncMutex::new(frame_rx)),
             });
         }
 
         Ok(ready_status)
+    }
+
+    /// Sends a serialized v1 control command over the persistent `stdin` pipe and waits
+    /// for its matching `ack` / `err` reply on `stdout`, keeping sensitive bytes zeroized.
+    pub async fn send_command(&self, cmd: ControlCommand) -> Result<InboundFrame, String> {
+        let _cmd_guard = self.command_lock.lock().await;
+        let expected_req_id = cmd.req_id().to_string();
+
+        let (stdin_arc, rx_arc) = {
+            let mut guard = self.state.lock().expect("sidecar mutex poisoned");
+            Self::reconcile_child_exit_locked(&mut guard);
+            let Some(proc) = guard.process.as_ref() else {
+                return Err("Backend sidecar is not running".to_string());
+            };
+            if guard.status.status != BackendStateKind::Ready {
+                return Err("Backend sidecar is not ready".to_string());
+            }
+            (Arc::clone(&proc.stdin), Arc::clone(&proc.frame_rx))
+        };
+
+        let encoded = Zeroizing::new(
+            encode_command_frame(&cmd).map_err(|e| format!("Failed encoding command frame: {e}"))?,
+        );
+
+        {
+            let mut stdin_guard = stdin_arc.lock().expect("stdin mutex poisoned");
+            let Some(stdin) = stdin_guard.as_mut() else {
+                return Err("Sidecar stdin pipe is closed".to_string());
+            };
+            stdin
+                .write_all(&encoded)
+                .and_then(|_| stdin.flush())
+                .map_err(|e| format!("Failed writing command to sidecar stdin: {e}"))?;
+        }
+        drop(encoded);
+
+        let mut rx_guard = rx_arc.lock().await;
+        let deadline = Instant::now() + Duration::from_secs(10);
+
+        loop {
+            let now = Instant::now();
+            if now >= deadline {
+                return Err("Timed out waiting for sidecar control acknowledgement".to_string());
+            }
+            let remaining = deadline.saturating_duration_since(now);
+
+            let item = match tokio::time::timeout(remaining, rx_guard.recv()).await {
+                Ok(Some(res)) => res,
+                Ok(None) => return Err("Sidecar stdout closed during control command".to_string()),
+                Err(_) => return Err("Timed out waiting for sidecar control acknowledgement".to_string()),
+            };
+
+            let frame = item.map_err(|e| format!("Invalid sidecar response frame: {e}"))?;
+            if frame.v != PROTOCOL_VERSION {
+                return Err(format!("Unsupported sidecar protocol version {}", frame.v));
+            }
+            if frame.req_id.as_deref() != Some(expected_req_id.as_str()) {
+                continue;
+            }
+
+            return match frame.msg_type.as_str() {
+                "ack" => {
+                    if frame.op.as_deref() == Some("unlock_vault") {
+                        let mut guard = self.state.lock().expect("sidecar mutex poisoned");
+                        guard.status.storage_ready = true;
+                    } else if frame.op.as_deref() == Some("lock_vault") {
+                        let mut guard = self.state.lock().expect("sidecar mutex poisoned");
+                        guard.status.storage_ready = false;
+                    }
+                    Ok(frame)
+                }
+                "err" | "fatal" => {
+                    let code = frame.code.unwrap_or_else(|| "ERR_COMMAND_FAILED".to_string());
+                    let msg = frame
+                        .message
+                        .unwrap_or_else(|| "Sidecar rejected control command".to_string());
+                    Err(format!("{code}: {msg}"))
+                }
+                other => Err(format!("Unexpected control response type '{other}'")),
+            };
+        }
     }
 
     pub fn shutdown_blocking(&self, timeout_override: Option<Duration>) {
@@ -330,7 +421,8 @@ impl SidecarManager {
 
         let effective_timeout = timeout_override.unwrap_or(active.shutdown_timeout);
         let req_id = next_req_id("shutdown");
-        if let Some(mut stdin) = active.stdin.take() {
+        let maybe_stdin = active.stdin.lock().expect("stdin mutex poisoned").take();
+        if let Some(mut stdin) = maybe_stdin {
             if let Ok(bytes) = encode_command_frame(&ControlCommand::shutdown(req_id.clone())) {
                 let _ = stdin.write_all(&bytes);
                 let _ = stdin.flush();
@@ -340,13 +432,15 @@ impl SidecarManager {
             let mut ack_seen = false;
             while Instant::now() < wait_deadline {
                 if !ack_seen {
-                    while let Ok(item) = active.frame_rx.try_recv() {
-                        if let Ok(frame) = item {
-                            if frame.msg_type == "ack"
-                                && frame.op.as_deref() == Some("shutdown")
-                                && frame.req_id.as_deref() == Some(req_id.as_str())
-                            {
-                                ack_seen = true;
+                    if let Ok(mut rx_guard) = active.frame_rx.try_lock() {
+                        while let Ok(item) = rx_guard.try_recv() {
+                            if let Ok(frame) = item {
+                                if frame.msg_type == "ack"
+                                    && frame.op.as_deref() == Some("shutdown")
+                                    && frame.req_id.as_deref() == Some(req_id.as_str())
+                                {
+                                    ack_seen = true;
+                                }
                             }
                         }
                     }
@@ -559,6 +653,7 @@ pub fn resolve_launch_config(
             extra_env: Vec::new(),
             app_data_dir: paths.local_data_dir.clone(),
             logs_dir: paths.logs_dir.clone(),
+            profiles_dir: paths.profiles_dir.clone(),
             startup_timeout: DEFAULT_STARTUP_TIMEOUT,
             shutdown_timeout: DEFAULT_SHUTDOWN_TIMEOUT,
         });
@@ -583,6 +678,7 @@ pub fn resolve_launch_config(
                 extra_env: Vec::new(),
                 app_data_dir: paths.local_data_dir.clone(),
                 logs_dir: paths.logs_dir.clone(),
+                profiles_dir: paths.profiles_dir.clone(),
                 startup_timeout: DEFAULT_STARTUP_TIMEOUT,
                 shutdown_timeout: DEFAULT_SHUTDOWN_TIMEOUT,
             });
@@ -619,6 +715,7 @@ pub fn resolve_launch_config(
             )],
             app_data_dir: paths.local_data_dir.clone(),
             logs_dir: paths.logs_dir.clone(),
+            profiles_dir: paths.profiles_dir.clone(),
             startup_timeout: DEFAULT_STARTUP_TIMEOUT,
             shutdown_timeout: DEFAULT_SHUTDOWN_TIMEOUT,
         });
@@ -652,6 +749,7 @@ mod tests {
             extra_env: Vec::new(),
             app_data_dir: base.join("data"),
             logs_dir: base.join("logs"),
+            profiles_dir: base.join("profiles"),
             startup_timeout: timeout,
             shutdown_timeout: Duration::from_millis(500),
         }
@@ -844,6 +942,7 @@ if cmd["type"] == "shutdown":
                 )],
                 app_data_dir: base.join("data"),
                 logs_dir: base.join("logs"),
+                profiles_dir: base.join("profiles"),
                 startup_timeout: Duration::from_secs(15),
                 shutdown_timeout: Duration::from_secs(3),
             };

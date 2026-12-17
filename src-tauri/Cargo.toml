@@ -14,12 +14,23 @@ crate-type = ["staticlib", "cdylib", "rlib"]
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
+argon2 = "0.5"
+base64 = "0.22"
+chacha20poly1305 = "0.10"
 getrandom = "0.3"
+hkdf = "0.12"
+hmac = "0.12"
 reqwest = { version = "0.12", default-features = false, features = ["json"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+sha2 = "0.10"
+subtle = "2"
 tauri = { version = "2", features = [] }
 tauri-plugin-opener = "2"
 tokio = { version = "1", features = ["sync", "time"] }
 url = "2"
-zeroize = "1"
+zeroize = { version = "1", features = ["derive"] }
+
+# Keep Argon2id performant during unoptimized `tauri dev` and debug test runs.
+[profile.dev.package.argon2]
+opt-level = 3

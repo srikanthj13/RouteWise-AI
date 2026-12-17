@@ -1,15 +1,18 @@
 from __future__ import annotations
 
 import json
+import re
 from typing import Any, BinaryIO
 
 PROTOCOL_VERSION = 1
 MAX_CONTROL_FRAME_BYTES = 64 * 1024
 
 LIFECYCLE_COMMANDS = frozenset({"init", "shutdown"})
-RESERVED_VAULT_COMMANDS = frozenset(
-    {"unlock_vault", "bump_epoch", "lock_vault", "rekey_vault"}
-)
+VAULT_COMMANDS = frozenset({"create_vault", "unlock_vault", "lock_vault"})
+RESERVED_VAULT_COMMANDS = frozenset({"bump_epoch", "rekey_vault"})
+
+_PROFILE_ID_RE = re.compile(r"^prof_[0-9a-f]{16}$")
+_HEX_KEY_RE = re.compile(r"^[0-9a-fA-F]{64}$")
 
 
 class ProtocolError(Exception):
@@ -33,7 +36,6 @@ def read_bounded_line(stream: BinaryIO, max_bytes: int = MAX_CONTROL_FRAME_BYTES
 
     if len(raw) > max_bytes or (len(raw) == max_bytes and not raw.endswith(b"\n")):
         if not raw.endswith(b"\n"):
-            # Discard the remainder of the oversized line cleanly without keeping it.
             while True:
                 chunk = stream.readline(8192)
                 if not chunk or chunk.endswith(b"\n"):
@@ -52,6 +54,28 @@ def _extract_safe_req_id(payload: Any) -> str | None:
         if cleaned and len(cleaned) <= 128:
             return cleaned
     return None
+
+
+def _require_profile_id(frame: dict[str, Any], req_id: str) -> str:
+    profile_id = frame.get("profile_id")
+    if not isinstance(profile_id, str) or not _PROFILE_ID_RE.fullmatch(profile_id):
+        raise ProtocolError(
+            "ERR_INVALID_PROFILE_ID",
+            "Control frame requires a valid profile_id",
+            req_id=req_id,
+        )
+    return profile_id
+
+
+def _require_k_db_hex(frame: dict[str, Any], req_id: str) -> str:
+    key_hex = frame.get("k_db_hex")
+    if not isinstance(key_hex, str) or not _HEX_KEY_RE.fullmatch(key_hex.strip()):
+        raise ProtocolError(
+            "ERR_INVALID_KEY_FORMAT",
+            "Control frame requires a valid 64-character hex database key",
+            req_id=req_id,
+        )
+    return key_hex.strip()
 
 
 def parse_control_frame(raw_bytes: bytes) -> dict[str, Any]:
@@ -137,11 +161,95 @@ def validate_init_frame(frame: dict[str, Any]) -> dict[str, str]:
             req_id=req_id,
         )
 
+    profiles_dir = frame.get("profiles_dir")
+    if profiles_dir is not None and (not isinstance(profiles_dir, str) or not profiles_dir.strip()):
+        raise ProtocolError(
+            "ERR_INVALID_INIT_PATHS",
+            "init frame profiles_dir must be a non-empty string when provided",
+            req_id=req_id,
+        )
+
     return {
         "req_id": req_id,
         "sidecar_token": sidecar_token.strip(),
         "app_data_dir": app_data_dir.strip(),
         "logs_dir": logs_dir.strip(),
+        "profiles_dir": profiles_dir.strip() if isinstance(profiles_dir, str) else "",
+    }
+
+
+def validate_create_vault_frame(frame: dict[str, Any]) -> dict[str, Any]:
+    req_id = frame["req_id"]
+    profile_id = _require_profile_id(frame, req_id)
+    display_name = frame.get("display_name")
+    if not isinstance(display_name, str) or not display_name.strip() or len(display_name.strip()) > 64:
+        raise ProtocolError(
+            "ERR_INVALID_PROFILE_NAME",
+            "create_vault requires display_name between 1 and 64 characters",
+            req_id=req_id,
+        )
+
+    vault_epoch = frame.get("vault_epoch", 1)
+    if not isinstance(vault_epoch, int) or isinstance(vault_epoch, bool) or vault_epoch < 1:
+        raise ProtocolError(
+            "ERR_INVALID_VAULT_EPOCH",
+            "create_vault requires vault_epoch >= 1",
+            req_id=req_id,
+        )
+
+    k_db_hex = _require_k_db_hex(frame, req_id)
+
+    initials = frame.get("initials")
+    if initials is not None and (not isinstance(initials, str) or len(initials.strip()) > 8):
+        raise ProtocolError("ERR_MALFORMED_CONTROL_FRAME", "Invalid initials field", req_id=req_id)
+
+    accent_color = frame.get("accent_color")
+    if accent_color is not None and (not isinstance(accent_color, str) or len(accent_color.strip()) > 16):
+        raise ProtocolError("ERR_MALFORMED_CONTROL_FRAME", "Invalid accent_color field", req_id=req_id)
+
+    return {
+        "req_id": req_id,
+        "profile_id": profile_id,
+        "display_name": display_name.strip(),
+        "initials": initials.strip() if isinstance(initials, str) else None,
+        "accent_color": accent_color.strip() if isinstance(accent_color, str) else None,
+        "vault_epoch": vault_epoch,
+        "k_db_hex": k_db_hex,
+    }
+
+
+def validate_unlock_vault_frame(frame: dict[str, Any]) -> dict[str, Any]:
+    req_id = frame["req_id"]
+    profile_id = _require_profile_id(frame, req_id)
+    k_db_hex = _require_k_db_hex(frame, req_id)
+
+    expected_max_db_epoch = frame.get("expected_max_db_epoch")
+    if (
+        not isinstance(expected_max_db_epoch, int)
+        or isinstance(expected_max_db_epoch, bool)
+        or expected_max_db_epoch < 1
+    ):
+        raise ProtocolError(
+            "ERR_INVALID_VAULT_EPOCH",
+            "unlock_vault requires integer expected_max_db_epoch >= 1",
+            req_id=req_id,
+        )
+
+    return {
+        "req_id": req_id,
+        "profile_id": profile_id,
+        "k_db_hex": k_db_hex,
+        "expected_max_db_epoch": expected_max_db_epoch,
+    }
+
+
+def validate_lock_vault_frame(frame: dict[str, Any]) -> dict[str, Any]:
+    req_id = frame["req_id"]
+    raw_pid = frame.get("profile_id")
+    profile_id = _require_profile_id(frame, req_id) if raw_pid is not None else None
+    return {
+        "req_id": req_id,
+        "profile_id": profile_id,
     }
 
 

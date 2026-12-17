@@ -27,6 +27,9 @@ from app.core.logging_desktop import (  # noqa: E402
     get_redaction_filter,
 )
 from app.db.errors import DesktopStorageNotConfiguredError  # noqa: E402
+from app.db.sqlcipher_vault import SqlCipherVaultManager, VaultOperationError  # noqa: E402
+from app.db.sqlite_app import SharedAppRegistry  # noqa: E402
+from app.db.vault_context import set_active_vault_manager  # noqa: E402
 from app.desktop_protocol import (  # noqa: E402
     MAX_CONTROL_FRAME_BYTES,
     PROTOCOL_VERSION,
@@ -35,7 +38,10 @@ from app.desktop_protocol import (  # noqa: E402
     format_protocol_frame,
     parse_control_frame,
     read_bounded_line,
+    validate_create_vault_frame,
     validate_init_frame,
+    validate_lock_vault_frame,
+    validate_unlock_vault_frame,
 )
 from app.services.travel_intelligence import TRAIN_DB  # noqa: E402
 
@@ -96,8 +102,13 @@ def create_desktop_app(
     expected_host: str,
     app_data_dir: str,
     logs_dir: str,
+    profiles_dir: str | None = None,
+    vault_manager: SqlCipherVaultManager | None = None,
+    app_registry: SharedAppRegistry | None = None,
 ) -> FastAPI:
     """Builds the local FastAPI desktop app with strict loopback token/Host enforcement."""
+
+    resolved_profiles_dir = Path(profiles_dir) if profiles_dir else (Path(app_data_dir) / "profiles")
 
     @asynccontextmanager
     async def desktop_lifespan(app_instance: FastAPI):
@@ -106,18 +117,35 @@ def create_desktop_app(
 
         Path(app_data_dir).mkdir(parents=True, exist_ok=True)
         Path(logs_dir).mkdir(parents=True, exist_ok=True)
+        resolved_profiles_dir.mkdir(parents=True, exist_ok=True)
         settings.app_data_dir = app_data_dir
         settings.logs_dir = logs_dir
 
         if not TRAIN_DB:
             raise RuntimeError("Static transit catalog (db_trains.json) failed to load")
 
+        owned_registry = app_registry is None
+        registry = app_registry or SharedAppRegistry(Path(app_data_dir) / "shared")
+        await registry.initialize()
+
+        owned_vault = vault_manager is None
+        vault = vault_manager or SqlCipherVaultManager(resolved_profiles_dir, registry)
+        set_active_vault_manager(vault)
+
+        app_instance.state.app_registry = registry
+        app_instance.state.vault_manager = vault
         app_instance.state.desktop_initialized = True
         app_instance.state.trains_loaded = True
-        app_instance.state.storage_ready = False
         logger.info("Desktop FastAPI runtime initialized (trains_routes=%d)", len(TRAIN_DB))
-        yield
-        logger.info("Desktop FastAPI runtime shutdown complete")
+        try:
+            yield
+        finally:
+            set_active_vault_manager(None)
+            if owned_vault:
+                vault.close_sync()
+            if owned_registry:
+                registry.close_sync()
+            logger.info("Desktop FastAPI runtime shutdown complete")
 
     desktop_app = FastAPI(
         title=f"{settings.app_name} (Desktop)",
@@ -133,6 +161,13 @@ def create_desktop_app(
     ) -> JSONResponse:
         return JSONResponse(status_code=503, content={"detail": str(exc)})
 
+    @desktop_app.exception_handler(VaultOperationError)
+    async def vault_operation_error_handler(
+        _request: Request, exc: VaultOperationError
+    ) -> JSONResponse:
+        status_code = 423 if exc.code == "ERR_VAULT_LOCKED" else 500
+        return JSONResponse(status_code=status_code, content={"detail": exc.message, "code": exc.code})
+
     @desktop_app.middleware("http")
     async def sidecar_security_middleware(request: Request, call_next):
         host_header = (request.headers.get("host") or "").strip().lower()
@@ -145,7 +180,6 @@ def create_desktop_app(
 
         return await call_next(request)
 
-    # Reuse existing travel domain routers without mounting Web OTP /auth or /uploads.
     desktop_app.include_router(routes.router, prefix=f"{settings.api_v1_prefix}/routes", tags=["routes"])
     desktop_app.include_router(
         recommendation.router,
@@ -162,12 +196,14 @@ def create_desktop_app(
     async def desktop_health_check():
         initialized = bool(getattr(desktop_app.state, "desktop_initialized", False))
         trains_loaded = bool(TRAIN_DB)
+        vault: SqlCipherVaultManager | None = getattr(desktop_app.state, "vault_manager", None)
+        storage_ready = bool(vault is not None and vault.is_unlocked)
         return {
             "status": "ok" if (initialized and trains_loaded) else "initializing",
             "service": settings.app_name,
             "mode": "desktop",
             "storage_backend": settings.storage_backend,
-            "storage_ready": False,
+            "storage_ready": storage_ready,
             "trains_loaded": trains_loaded,
         }
 
@@ -234,48 +270,138 @@ def _start_control_loop(
     stdin_binary: Any,
     proto_stream: Any,
     server: DesktopUvicornServer,
+    vault_manager: SqlCipherVaultManager,
 ) -> threading.Thread:
+    def _emit_err(req_id: str | None, code: str, message: str) -> None:
+        emit_protocol_frame(
+            proto_stream,
+            {
+                "v": PROTOCOL_VERSION,
+                "req_id": req_id,
+                "type": "err",
+                "code": code,
+                "message": message,
+            },
+        )
+
     def _loop() -> None:
         while not server.should_exit:
             raw_line, too_large = read_bounded_line(stdin_binary, MAX_CONTROL_FRAME_BYTES)
             if too_large:
-                emit_protocol_frame(
-                    proto_stream,
-                    {
-                        "v": PROTOCOL_VERSION,
-                        "req_id": None,
-                        "type": "err",
-                        "code": "ERR_FRAME_TOO_LARGE",
-                        "message": "Control frame exceeds 64 KiB limit",
-                    },
-                )
+                _emit_err(None, "ERR_FRAME_TOO_LARGE", "Control frame exceeds 64 KiB limit")
                 continue
 
             if raw_line is None:
-                logger.info("stdin closed (parent EOF); shutting down desktop sidecar cleanly")
+                logger.info("stdin closed (parent EOF); locking vault and shutting down sidecar cleanly")
+                try:
+                    vault_manager.lock_vault_sync(None)
+                except Exception:
+                    pass
                 server.should_exit = True
                 break
 
             try:
                 frame = parse_control_frame(raw_line)
             except ProtocolError as exc:
-                emit_protocol_frame(
-                    proto_stream,
-                    {
-                        "v": PROTOCOL_VERSION,
-                        "req_id": exc.req_id,
-                        "type": "err",
-                        "code": exc.code,
-                        "message": exc.message,
-                    },
-                )
+                _emit_err(exc.req_id, exc.code, exc.message)
                 continue
 
             msg_type = frame["type"]
             req_id = frame["req_id"]
 
+            if msg_type == "create_vault":
+                validated = None
+                try:
+                    validated = validate_create_vault_frame(frame)
+                    get_redaction_filter().register_secret(validated["k_db_hex"])
+                    result = vault_manager.create_vault_sync(
+                        profile_id=validated["profile_id"],
+                        display_name=validated["display_name"],
+                        k_db_hex=validated["k_db_hex"],
+                        vault_epoch=validated["vault_epoch"],
+                        initials=validated["initials"],
+                        accent_color=validated["accent_color"],
+                    )
+                    emit_protocol_frame(
+                        proto_stream,
+                        {
+                            "v": PROTOCOL_VERSION,
+                            "req_id": req_id,
+                            "type": "ack",
+                            "op": "create_vault",
+                            "profile_id": result["profile_id"],
+                            "db_epoch": result["vault_epoch"],
+                            "cipher_version": result["cipher_version"],
+                        },
+                    )
+                except (ProtocolError, VaultOperationError) as exc:
+                    _emit_err(req_id, exc.code, exc.message)
+                except Exception as exc:
+                    _emit_err(req_id, "ERR_CREATE_VAULT_FAILED", f"Vault creation error: {type(exc).__name__}")
+                finally:
+                    frame.pop("k_db_hex", None)
+                    if validated is not None:
+                        validated.pop("k_db_hex", None)
+                continue
+
+            if msg_type == "unlock_vault":
+                validated = None
+                try:
+                    validated = validate_unlock_vault_frame(frame)
+                    get_redaction_filter().register_secret(validated["k_db_hex"])
+                    result = vault_manager.unlock_vault_sync(
+                        profile_id=validated["profile_id"],
+                        k_db_hex=validated["k_db_hex"],
+                        expected_max_db_epoch=validated["expected_max_db_epoch"],
+                    )
+                    emit_protocol_frame(
+                        proto_stream,
+                        {
+                            "v": PROTOCOL_VERSION,
+                            "req_id": req_id,
+                            "type": "ack",
+                            "op": "unlock_vault",
+                            "profile_id": result["profile_id"],
+                            "db_epoch": result["db_epoch"],
+                            "cipher_version": result["cipher_version"],
+                        },
+                    )
+                except (ProtocolError, VaultOperationError) as exc:
+                    _emit_err(req_id, exc.code, exc.message)
+                except Exception as exc:
+                    _emit_err(req_id, "ERR_CIPHER_OPEN_FAILED", f"Vault unlock error: {type(exc).__name__}")
+                finally:
+                    frame.pop("k_db_hex", None)
+                    if validated is not None:
+                        validated.pop("k_db_hex", None)
+                continue
+
+            if msg_type == "lock_vault":
+                try:
+                    validated = validate_lock_vault_frame(frame)
+                    locked_id = vault_manager.lock_vault_sync(validated["profile_id"])
+                    emit_protocol_frame(
+                        proto_stream,
+                        {
+                            "v": PROTOCOL_VERSION,
+                            "req_id": req_id,
+                            "type": "ack",
+                            "op": "lock_vault",
+                            "profile_id": locked_id or validated["profile_id"],
+                        },
+                    )
+                except (ProtocolError, VaultOperationError) as exc:
+                    _emit_err(req_id, exc.code, exc.message)
+                except Exception as exc:
+                    _emit_err(req_id, "ERR_LOCK_VAULT_FAILED", f"Vault lock error: {type(exc).__name__}")
+                continue
+
             if msg_type == "shutdown":
                 logger.info("Received shutdown control command (req_id=%s)", req_id)
+                try:
+                    vault_manager.lock_vault_sync(None)
+                except Exception:
+                    pass
                 emit_protocol_frame(
                     proto_stream,
                     {
@@ -289,41 +415,18 @@ def _start_control_loop(
                 break
 
             if msg_type == "init":
-                emit_protocol_frame(
-                    proto_stream,
-                    {
-                        "v": PROTOCOL_VERSION,
-                        "req_id": req_id,
-                        "type": "err",
-                        "code": "ERR_ALREADY_INITIALIZED",
-                        "message": "Sidecar already initialized",
-                    },
-                )
+                _emit_err(req_id, "ERR_ALREADY_INITIALIZED", "Sidecar already initialized")
                 continue
 
             if msg_type in RESERVED_VAULT_COMMANDS:
-                emit_protocol_frame(
-                    proto_stream,
-                    {
-                        "v": PROTOCOL_VERSION,
-                        "req_id": req_id,
-                        "type": "err",
-                        "code": "ERR_NOT_IMPLEMENTED_IN_PHASE3",
-                        "message": f"Vault command '{msg_type}' is reserved for a later phase",
-                    },
+                _emit_err(
+                    req_id,
+                    "ERR_NOT_IMPLEMENTED_IN_PHASE4A",
+                    f"Command '{msg_type}' is reserved for a later milestone",
                 )
                 continue
 
-            emit_protocol_frame(
-                proto_stream,
-                {
-                    "v": PROTOCOL_VERSION,
-                    "req_id": req_id,
-                    "type": "err",
-                    "code": "ERR_UNKNOWN_COMMAND",
-                    "message": "Unsupported control command",
-                },
-            )
+            _emit_err(req_id, "ERR_UNKNOWN_COMMAND", "Unsupported control command")
 
     thread = threading.Thread(target=_loop, name="sidecar-control-loop", daemon=True)
     thread.start()
@@ -366,8 +469,13 @@ def main() -> int:
         )
         return 1
 
+    profiles_dir = init_cfg["profiles_dir"] or str(Path(init_cfg["app_data_dir"]) / "profiles")
+    app_registry = SharedAppRegistry(Path(init_cfg["app_data_dir"]) / "shared")
+    vault_manager = SqlCipherVaultManager(profiles_dir, app_registry)
+
     sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     try:
+        app_registry.initialize_sync()
         sock.bind(("127.0.0.1", 0))
         sock.listen(128)
         sock.set_inheritable(False)
@@ -378,6 +486,9 @@ def main() -> int:
             expected_host=f"127.0.0.1:{bound_port}",
             app_data_dir=init_cfg["app_data_dir"],
             logs_dir=init_cfg["logs_dir"],
+            profiles_dir=profiles_dir,
+            vault_manager=vault_manager,
+            app_registry=app_registry,
         )
 
         uv_config = uvicorn.Config(
@@ -401,7 +512,12 @@ def main() -> int:
             )
 
         server = DesktopUvicornServer(uv_config, on_started=_emit_ready)
-        _start_control_loop(stdin_binary=stdin_binary, proto_stream=proto_stream, server=server)
+        _start_control_loop(
+            stdin_binary=stdin_binary,
+            proto_stream=proto_stream,
+            server=server,
+            vault_manager=vault_manager,
+        )
         server.run(sockets=[sock])
         return 0
     except Exception as exc:
@@ -418,6 +534,9 @@ def main() -> int:
         )
         return 1
     finally:
+        set_active_vault_manager(None)
+        vault_manager.close_sync()
+        app_registry.close_sync()
         try:
             sock.close()
         except OSError:

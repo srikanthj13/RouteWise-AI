@@ -7,6 +7,7 @@ use crate::paths::DesktopAppPaths;
 use crate::proxy::{forward_sidecar_request, SidecarHttpRequest, SidecarHttpResponse};
 use crate::security::is_trusted_external_url;
 use crate::sidecar::{resolve_launch_config, PublicBackendStatus, SidecarManager};
+use crate::vault::{PublicVaultStatus, VaultManager};
 
 #[derive(Debug, Serialize)]
 pub struct DesktopRuntimeInfo {
@@ -37,11 +38,18 @@ pub fn get_backend_status(sidecar: State<'_, SidecarManager>) -> PublicBackendSt
 }
 
 #[tauri::command]
+pub fn get_vault_status(vault: State<'_, VaultManager>) -> PublicVaultStatus {
+    vault.status()
+}
+
+#[tauri::command]
 pub async fn restart_backend(
     app: AppHandle,
     paths: State<'_, DesktopAppPaths>,
     sidecar: State<'_, SidecarManager>,
+    vault: State<'_, VaultManager>,
 ) -> Result<PublicBackendStatus, String> {
+    vault.clear_keys_sync();
     sidecar.shutdown().await;
     let launch_cfg = resolve_launch_config(&app, paths.inner())?;
     match sidecar.start(launch_cfg).await {

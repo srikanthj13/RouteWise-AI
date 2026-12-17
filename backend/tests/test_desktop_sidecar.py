@@ -314,10 +314,10 @@ def test_real_sidecar_lifecycle_health_stdout_isolation_redaction_and_shutdown(t
         err1 = json.loads(proc.stdout.readline())
         assert err1["v"] == 1 and err1["type"] == "err" and err1["code"] == "ERR_MALFORMED_CONTROL_FRAME"
 
-        proc.stdin.write('{"v":1,"req_id":"v1-vault","type":"unlock_vault","profile_id":"p1"}\n')
+        proc.stdin.write('{"v":1,"req_id":"v1-vault","type":"rekey_vault","profile_id":"prof_0123456789abcdef"}\n')
         proc.stdin.flush()
         err2 = json.loads(proc.stdout.readline())
-        assert err2["v"] == 1 and err2["req_id"] == "v1-vault" and err2["code"] == "ERR_NOT_IMPLEMENTED_IN_PHASE3"
+        assert err2["v"] == 1 and err2["req_id"] == "v1-vault" and err2["code"] == "ERR_NOT_IMPLEMENTED_IN_PHASE4A"
 
         oversized = '{"v":1,"req_id":"big","type":"shutdown","pad":"' + ("a" * MAX_CONTROL_FRAME_BYTES) + '"}\n'
         proc.stdin.write(oversized)

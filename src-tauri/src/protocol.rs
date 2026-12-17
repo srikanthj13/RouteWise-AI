@@ -38,8 +38,7 @@ impl fmt::Display for ProtocolError {
 }
 
 /// Outbound versioned control-pipe command frames.
-/// Reserved vault commands (`unlock_vault`, `lock_vault`, `rekey_vault`) intentionally live
-/// in the enum schema so later phases can enable them without changing framing.
+/// Secret fields (`sidecar_token`, `k_db_hex`) are redacted in `Debug`.
 #[derive(Serialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum ControlCommand {
@@ -49,22 +48,32 @@ pub enum ControlCommand {
         sidecar_token: String,
         app_data_dir: String,
         logs_dir: String,
+        profiles_dir: String,
     },
-    Shutdown {
+    CreateVault {
         v: u32,
         req_id: String,
+        profile_id: String,
+        display_name: String,
+        k_db_hex: String,
+        vault_epoch: u64,
     },
-    #[allow(dead_code)]
     UnlockVault {
         v: u32,
         req_id: String,
         profile_id: String,
+        k_db_hex: String,
+        expected_max_db_epoch: u64,
     },
-    #[allow(dead_code)]
     LockVault {
         v: u32,
         req_id: String,
-        profile_id: String,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        profile_id: Option<String>,
+    },
+    Shutdown {
+        v: u32,
+        req_id: String,
     },
     #[allow(dead_code)]
     RekeyVault {
@@ -80,6 +89,7 @@ impl ControlCommand {
         sidecar_token: impl Into<String>,
         app_data_dir: impl Into<String>,
         logs_dir: impl Into<String>,
+        profiles_dir: impl Into<String>,
     ) -> Self {
         Self::Init {
             v: PROTOCOL_VERSION,
@@ -87,6 +97,47 @@ impl ControlCommand {
             sidecar_token: sidecar_token.into(),
             app_data_dir: app_data_dir.into(),
             logs_dir: logs_dir.into(),
+            profiles_dir: profiles_dir.into(),
+        }
+    }
+
+    pub fn create_vault(
+        req_id: impl Into<String>,
+        profile_id: impl Into<String>,
+        display_name: impl Into<String>,
+        k_db_hex: impl Into<String>,
+        vault_epoch: u64,
+    ) -> Self {
+        Self::CreateVault {
+            v: PROTOCOL_VERSION,
+            req_id: req_id.into(),
+            profile_id: profile_id.into(),
+            display_name: display_name.into(),
+            k_db_hex: k_db_hex.into(),
+            vault_epoch,
+        }
+    }
+
+    pub fn unlock_vault(
+        req_id: impl Into<String>,
+        profile_id: impl Into<String>,
+        k_db_hex: impl Into<String>,
+        expected_max_db_epoch: u64,
+    ) -> Self {
+        Self::UnlockVault {
+            v: PROTOCOL_VERSION,
+            req_id: req_id.into(),
+            profile_id: profile_id.into(),
+            k_db_hex: k_db_hex.into(),
+            expected_max_db_epoch,
+        }
+    }
+
+    pub fn lock_vault(req_id: impl Into<String>, profile_id: Option<String>) -> Self {
+        Self::LockVault {
+            v: PROTOCOL_VERSION,
+            req_id: req_id.into(),
+            profile_id,
         }
     }
 
@@ -94,6 +145,17 @@ impl ControlCommand {
         Self::Shutdown {
             v: PROTOCOL_VERSION,
             req_id: req_id.into(),
+        }
+    }
+
+    pub fn req_id(&self) -> &str {
+        match self {
+            Self::Init { req_id, .. }
+            | Self::CreateVault { req_id, .. }
+            | Self::UnlockVault { req_id, .. }
+            | Self::LockVault { req_id, .. }
+            | Self::Shutdown { req_id, .. }
+            | Self::RekeyVault { req_id, .. } => req_id,
         }
     }
 }
@@ -107,6 +169,7 @@ impl fmt::Debug for ControlCommand {
                 sidecar_token: _,
                 app_data_dir,
                 logs_dir,
+                profiles_dir,
             } => f
                 .debug_struct("Init")
                 .field("v", v)
@@ -114,21 +177,37 @@ impl fmt::Debug for ControlCommand {
                 .field("sidecar_token", &"[REDACTED]")
                 .field("app_data_dir", app_data_dir)
                 .field("logs_dir", logs_dir)
+                .field("profiles_dir", profiles_dir)
                 .finish(),
-            Self::Shutdown { v, req_id } => f
-                .debug_struct("Shutdown")
+            Self::CreateVault {
+                v,
+                req_id,
+                profile_id,
+                display_name,
+                k_db_hex: _,
+                vault_epoch,
+            } => f
+                .debug_struct("CreateVault")
                 .field("v", v)
                 .field("req_id", req_id)
+                .field("profile_id", profile_id)
+                .field("display_name", display_name)
+                .field("k_db_hex", &"[REDACTED]")
+                .field("vault_epoch", vault_epoch)
                 .finish(),
             Self::UnlockVault {
                 v,
                 req_id,
                 profile_id,
+                k_db_hex: _,
+                expected_max_db_epoch,
             } => f
                 .debug_struct("UnlockVault")
                 .field("v", v)
                 .field("req_id", req_id)
                 .field("profile_id", profile_id)
+                .field("k_db_hex", &"[REDACTED]")
+                .field("expected_max_db_epoch", expected_max_db_epoch)
                 .finish(),
             Self::LockVault {
                 v,
@@ -139,6 +218,11 @@ impl fmt::Debug for ControlCommand {
                 .field("v", v)
                 .field("req_id", req_id)
                 .field("profile_id", profile_id)
+                .finish(),
+            Self::Shutdown { v, req_id } => f
+                .debug_struct("Shutdown")
+                .field("v", v)
+                .field("req_id", req_id)
                 .finish(),
             Self::RekeyVault {
                 v,
@@ -167,6 +251,12 @@ pub struct InboundFrame {
     pub pid: Option<u32>,
     #[serde(default)]
     pub op: Option<String>,
+    #[serde(default)]
+    pub profile_id: Option<String>,
+    #[serde(default)]
+    pub db_epoch: Option<u64>,
+    #[serde(default)]
+    pub cipher_version: Option<String>,
     #[serde(default)]
     pub code: Option<String>,
     #[serde(default)]
@@ -288,17 +378,34 @@ mod tests {
     };
 
     #[test]
-    fn redacts_secret_token_in_debug_formatting() {
-        let cmd = ControlCommand::init("init-1", "super_secret_token_1234567890abcdef", "/tmp/d", "/tmp/l");
-        let debug_str = format!("{cmd:?}");
-        assert!(!debug_str.contains("super_secret_token"));
-        assert!(debug_str.contains("[REDACTED]"));
+    fn redacts_secret_tokens_and_k_db_hex_in_debug_formatting() {
+        let init_cmd = ControlCommand::init(
+            "init-1",
+            "super_secret_token_1234567890abcdef",
+            "/tmp/d",
+            "/tmp/l",
+            "/tmp/p",
+        );
+        let init_dbg = format!("{init_cmd:?}");
+        assert!(!init_dbg.contains("super_secret_token"));
+        assert!(init_dbg.contains("[REDACTED]"));
+
+        let secret_key = "a1".repeat(32);
+        let unlock_cmd = ControlCommand::unlock_vault(
+            "unlock-1",
+            "prof_0123456789abcdef",
+            secret_key.clone(),
+            1,
+        );
+        let unlock_dbg = format!("{unlock_cmd:?}");
+        assert!(!unlock_dbg.contains(&secret_key));
+        assert!(unlock_dbg.contains("[REDACTED]"));
     }
 
     #[test]
     fn enforces_64kib_limit_on_outbound_and_inbound_frames() {
         let big = "a".repeat(MAX_CONTROL_FRAME_BYTES);
-        let cmd = ControlCommand::init("init-big", big, "/tmp/d", "/tmp/l");
+        let cmd = ControlCommand::init("init-big", big, "/tmp/d", "/tmp/l", "/tmp/p");
         assert_eq!(encode_command_frame(&cmd), Err(ProtocolError::FrameTooLarge));
 
         let big_line = vec![b'x'; MAX_CONTROL_FRAME_BYTES + 10];

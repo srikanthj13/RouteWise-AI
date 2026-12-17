@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "../context/AuthContext";
 import { formatCurrency } from "../utils/formatCurrency";
 import { formatDuration } from "../utils/formatDuration";
+import { handleExternalLinkClick } from "@/platform/externalLinks";
 
 function SavedTripsPage() {
   const { savedTrips, deleteSavedTrip, isAuthenticated, loading } = useAuth();
@@ -158,6 +159,7 @@ function SavedTripsPage() {
                         href={trip.booking_url}
                         target="_blank"
                         rel="noreferrer"
+                        onClick={(e) => handleExternalLinkClick(e, trip.booking_url)}
                         className="inline-flex items-center gap-1.5 text-xs font-semibold text-foreground hover:underline underline-offset-4"
                       >
                         <span>Open Booking Portal</span>

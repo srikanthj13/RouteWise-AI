@@ -2,15 +2,21 @@
   "name": "routewise-ai-frontend",
   "private": true,
   "version": "1.0.0",
+  "license": "Apache-2.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "dev:desktop": "vite --config vite.config.desktop.js",
+    "build:desktop": "vite build --config vite.config.desktop.js",
+    "preview:desktop": "vite preview --config vite.config.desktop.js",
+    "tauri": "node ./scripts/run-tauri.mjs"
   },
   "dependencies": {
     "@react-three/drei": "^9.122.0",
     "@react-three/fiber": "^8.18.0",
+    "@tauri-apps/api": "^2.13.0",
     "framer-motion": "^14.9.0",
     "gsap": "^3.15.0",
     "imagesloaded": "^5.0.0",
@@ -22,6 +28,7 @@
     "three": "^0.187.0"
   },
   "devDependencies": {
+    "@tauri-apps/cli": "^2.13.1",
     "@types/imagesloaded": "^4.1.7",
     "@vitejs/plugin-react": "^4.7.0",
     "autoprefixer": "^10.4.21",

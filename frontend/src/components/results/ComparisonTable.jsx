@@ -1,5 +1,6 @@
 import { formatCurrency } from "../../utils/formatCurrency";
 import { formatDuration } from "../../utils/formatDuration";
+import { handleExternalLinkClick } from "../../platform/externalLinks";
 
 function ComparisonTable({ options = [] }) {
   if (!options || options.length === 0) {
@@ -66,6 +67,7 @@ function ComparisonTable({ options = [] }) {
                       href={route.booking_url}
                       target="_blank"
                       rel="noreferrer"
+                      onClick={(e) => handleExternalLinkClick(e, route.booking_url)}
                       className="inline-flex items-center gap-1 text-xs font-bold text-neutral-900 underline-offset-4 hover:underline dark:text-neutral-100"
                     >
                       <span>{route.booking_source || "Book"}</span>

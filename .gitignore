@@ -105,6 +105,12 @@ frontend/Pixelated Hover/
 !frontend/public/*.svg
 !frontend/public/*.webmanifest
 
+# Whitelist Tauri desktop app icons
+!src-tauri/icons/
+!src-tauri/icons/**
+!src-tauri/icons/*.png
+!src-tauri/icons/*.ico
+
 # ------------------------------------------------------------------------------
 # 6. Non-Source Project Reports, Presentations, and Office Documents
 # ------------------------------------------------------------------------------
@@ -166,6 +172,10 @@ dist/
 */dist/
 **/dist/
 frontend/dist/
+dist-desktop/
+*/dist-desktop/
+frontend/dist-desktop/
+src-tauri/target/
 .vite/
 .cache/
 .parcel-cache/

@@ -1,0 +1,76 @@
+mod commands;
+mod paths;
+mod security;
+
+use tauri::{Manager, RunEvent};
+
+#[cfg(target_os = "macos")]
+fn install_macos_menu(app: &tauri::AppHandle) -> tauri::Result<()> {
+    use tauri::menu::{MenuBuilder, PredefinedMenuItem, SubmenuBuilder};
+
+    let pkg_name = app.package_info().name.clone();
+    let app_menu = SubmenuBuilder::new(app, pkg_name)
+        .item(&PredefinedMenuItem::about(app, None, None)?)
+        .separator()
+        .item(&PredefinedMenuItem::services(app, None)?)
+        .separator()
+        .item(&PredefinedMenuItem::hide(app, None)?)
+        .item(&PredefinedMenuItem::hide_others(app, None)?)
+        .item(&PredefinedMenuItem::show_all(app, None)?)
+        .separator()
+        .item(&PredefinedMenuItem::quit(app, None)?)
+        .build()?;
+
+    let edit_menu = SubmenuBuilder::new(app, "Edit")
+        .item(&PredefinedMenuItem::undo(app, None)?)
+        .item(&PredefinedMenuItem::redo(app, None)?)
+        .separator()
+        .item(&PredefinedMenuItem::cut(app, None)?)
+        .item(&PredefinedMenuItem::copy(app, None)?)
+        .item(&PredefinedMenuItem::paste(app, None)?)
+        .item(&PredefinedMenuItem::select_all(app, None)?)
+        .build()?;
+
+    let window_menu = SubmenuBuilder::new(app, "Window")
+        .item(&PredefinedMenuItem::minimize(app, None)?)
+        .item(&PredefinedMenuItem::close_window(app, None)?)
+        .build()?;
+
+    let menu = MenuBuilder::new(app)
+        .item(&app_menu)
+        .item(&edit_menu)
+        .item(&window_menu)
+        .build()?;
+
+    app.set_menu(menu)?;
+    Ok(())
+}
+
+#[cfg_attr(mobile, tauri::mobile_entry_point)]
+pub fn run() {
+    let app = tauri::Builder::default()
+        .plugin(tauri_plugin_opener::init())
+        .invoke_handler(tauri::generate_handler![
+            commands::get_desktop_runtime_info,
+            commands::open_trusted_external_url
+        ])
+        .setup(|app| {
+            let handle = app.handle();
+            let app_paths = paths::ensure_app_dirs(handle)?;
+            app.manage(app_paths);
+
+            #[cfg(target_os = "macos")]
+            install_macos_menu(handle)?;
+
+            security::build_main_window(handle)?;
+            Ok(())
+        })
+        .build(tauri::generate_context!())
+        .expect("error while building RouteWise AI Tauri application");
+
+    app.run(|_app_handle, event| {
+        if let RunEvent::Exit = event {
+            // Sidecar shutdown and vault locking hooks will attach here in later milestones.
+        }
+    });
+}

@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { formatCurrency } from "../../utils/formatCurrency";
 import { formatDuration } from "../../utils/formatDuration";
+import { handleExternalLinkClick } from "../../platform/externalLinks";
 
 function formatTime(dateTimeStr) {
   if (!dateTimeStr) return "";
@@ -222,6 +223,7 @@ function ResultCard({ route, highlighted = false }) {
                       href={segment.booking_url}
                       target="_blank"
                       rel="noreferrer"
+                      onClick={(e) => handleExternalLinkClick(e, segment.booking_url)}
                       className="mt-2 inline-flex items-center gap-1 text-[11px] font-bold text-neutral-700 hover:text-neutral-950 dark:text-neutral-300 dark:hover:text-white underline-offset-4 hover:underline"
                     >
                       Book segment on {segment.booking_source}
@@ -299,6 +301,7 @@ function ResultCard({ route, highlighted = false }) {
                 href={route.booking_url}
                 target="_blank"
                 rel="noreferrer"
+                onClick={(e) => handleExternalLinkClick(e, route.booking_url)}
                 className="inline-flex items-center justify-center rounded-xl bg-neutral-950 px-4 py-2 text-xs font-extrabold text-white shadow-sm transition hover:bg-neutral-800 active:scale-95 dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200"
               >
                 {route.booking_label || `Book on ${route.booking_source}`}

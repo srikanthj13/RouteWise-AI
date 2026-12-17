@@ -1,5 +1,6 @@
 import { formatCurrency } from "../../utils/formatCurrency";
 import { formatDuration } from "../../utils/formatDuration";
+import { handleExternalLinkClick } from "../../platform/externalLinks";
 
 function RecommendationCard({ recommendation }) {
   if (!recommendation) return null;
@@ -57,6 +58,7 @@ function RecommendationCard({ recommendation }) {
             href={route.booking_url}
             target="_blank"
             rel="noreferrer"
+            onClick={(e) => handleExternalLinkClick(e, route.booking_url)}
             className="inline-flex items-center justify-center rounded-xl bg-neutral-950 px-5 py-2.5 text-xs font-extrabold text-white transition hover:bg-neutral-800 active:scale-95 dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200"
           >
             {route.booking_label || `Book on ${route.booking_source}`}

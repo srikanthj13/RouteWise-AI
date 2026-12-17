@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -6,10 +7,18 @@ ENV_FILE = BACKEND_DIR / ".env"
 TRASH_ENV_FILE = BACKEND_DIR.parent / "trash" / "backend" / ".env"
 
 
+def _is_truthy(value: str | None) -> bool:
+    return (value or "").strip().lower() in {"1", "true", "yes", "on"}
+
+
 class Settings(BaseSettings):
     app_name: str = "RouteWise AI API"
     app_env: str = "development"
     api_v1_prefix: str = "/api/v1"
+    desktop_mode: bool = False
+    storage_backend: str = "mongo"
+    app_data_dir: str = ""
+    logs_dir: str = ""
     frontend_origin: str = "http://localhost:5173"
     openai_api_key: str = ""
     ai_provider: str = "mock"
@@ -36,6 +45,10 @@ class Settings(BaseSettings):
     otp_max_attempts: int = 5
     session_secret: str = ""
 
+    @property
+    def is_desktop_mode(self) -> bool:
+        return self.desktop_mode
+
     model_config = SettingsConfigDict(
         env_file=(str(ENV_FILE), str(TRASH_ENV_FILE), ".env"),
         env_file_encoding="utf-8",
@@ -43,4 +56,26 @@ class Settings(BaseSettings):
     )
 
 
-settings = Settings()
+def create_desktop_settings() -> Settings:
+    """Builds desktop Settings without loading developer .env or cloud defaults."""
+    return Settings(
+        _env_file=None,
+        app_env="desktop",
+        desktop_mode=True,
+        storage_backend=os.environ.get("ROUTEWISE_STORAGE_BACKEND", "desktop"),
+        ai_provider="mock",
+        openai_api_key="",
+        mongodb_uri="",
+        brevo_api_key="",
+        smtp_host="",
+        smtp_user="",
+        smtp_password="",
+        session_secret="",
+    )
+
+
+settings = (
+    create_desktop_settings()
+    if _is_truthy(os.environ.get("ROUTEWISE_DESKTOP_MODE"))
+    else Settings()
+)

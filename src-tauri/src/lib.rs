@@ -1,8 +1,12 @@
 mod commands;
 mod paths;
+mod protocol;
+mod proxy;
 mod security;
+mod sidecar;
 
-use tauri::{Manager, RunEvent};
+use std::time::Duration;
+use tauri::{Emitter, Manager, RunEvent};
 
 #[cfg(target_os = "macos")]
 fn install_macos_menu(app: &tauri::AppHandle) -> tauri::Result<()> {
@@ -50,27 +54,52 @@ fn install_macos_menu(app: &tauri::AppHandle) -> tauri::Result<()> {
 pub fn run() {
     let app = tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
+        .manage(sidecar::SidecarManager::new())
         .invoke_handler(tauri::generate_handler![
             commands::get_desktop_runtime_info,
+            commands::get_backend_status,
+            commands::restart_backend,
+            commands::sidecar_request,
             commands::open_trusted_external_url
         ])
         .setup(|app| {
-            let handle = app.handle();
-            let app_paths = paths::ensure_app_dirs(handle)?;
-            app.manage(app_paths);
+            let handle = app.handle().clone();
+            let app_paths = paths::ensure_app_dirs(&handle)?;
+            app.manage(app_paths.clone());
 
             #[cfg(target_os = "macos")]
-            install_macos_menu(handle)?;
+            install_macos_menu(&handle)?;
 
-            security::build_main_window(handle)?;
+            security::build_main_window(&handle)?;
+
+            let sidecar_manager = handle.state::<sidecar::SidecarManager>().inner().clone();
+            let boot_handle = handle.clone();
+            tauri::async_runtime::spawn(async move {
+                match sidecar::resolve_launch_config(&boot_handle, &app_paths) {
+                    Ok(launch_cfg) => match sidecar_manager.start(launch_cfg).await {
+                        Ok(status) => {
+                            let _ = boot_handle.emit("backend://ready", &status);
+                        }
+                        Err(err) => {
+                            let _ = boot_handle.emit("backend://error", &err);
+                        }
+                    },
+                    Err(err) => {
+                        let _ = boot_handle.emit("backend://error", &err);
+                    }
+                }
+            });
+
             Ok(())
         })
         .build(tauri::generate_context!())
         .expect("error while building RouteWise AI Tauri application");
 
-    app.run(|_app_handle, event| {
+    app.run(|app_handle, event| {
         if let RunEvent::Exit = event {
-            // Sidecar shutdown and vault locking hooks will attach here in later milestones.
+            if let Some(sidecar) = app_handle.try_state::<sidecar::SidecarManager>() {
+                sidecar.shutdown_blocking(Some(Duration::from_secs(3)));
+            }
         }
     });
 }

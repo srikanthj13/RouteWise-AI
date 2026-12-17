@@ -1,9 +1,12 @@
 use serde::Serialize;
-use tauri::AppHandle;
+use tauri::{AppHandle, Emitter, State};
 use tauri_plugin_opener::OpenerExt;
 use url::Url;
 
+use crate::paths::DesktopAppPaths;
+use crate::proxy::{forward_sidecar_request, SidecarHttpRequest, SidecarHttpResponse};
 use crate::security::is_trusted_external_url;
+use crate::sidecar::{resolve_launch_config, PublicBackendStatus, SidecarManager};
 
 #[derive(Debug, Serialize)]
 pub struct DesktopRuntimeInfo {
@@ -26,6 +29,39 @@ pub fn get_desktop_runtime_info(app: AppHandle) -> DesktopRuntimeInfo {
         os: std::env::consts::OS,
         arch: std::env::consts::ARCH,
     }
+}
+
+#[tauri::command]
+pub fn get_backend_status(sidecar: State<'_, SidecarManager>) -> PublicBackendStatus {
+    sidecar.public_status()
+}
+
+#[tauri::command]
+pub async fn restart_backend(
+    app: AppHandle,
+    paths: State<'_, DesktopAppPaths>,
+    sidecar: State<'_, SidecarManager>,
+) -> Result<PublicBackendStatus, String> {
+    sidecar.shutdown().await;
+    let launch_cfg = resolve_launch_config(&app, paths.inner())?;
+    match sidecar.start(launch_cfg).await {
+        Ok(status) => {
+            let _ = app.emit("backend://ready", &status);
+            Ok(status)
+        }
+        Err(err) => {
+            let _ = app.emit("backend://error", &err);
+            Err(err)
+        }
+    }
+}
+
+#[tauri::command]
+pub async fn sidecar_request(
+    sidecar: State<'_, SidecarManager>,
+    request: SidecarHttpRequest,
+) -> Result<SidecarHttpResponse, String> {
+    forward_sidecar_request(sidecar.inner(), request).await
 }
 
 #[tauri::command]

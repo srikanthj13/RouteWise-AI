@@ -175,6 +175,9 @@ frontend/dist/
 dist-desktop/
 */dist-desktop/
 frontend/dist-desktop/
+backend/packaging/build/
+backend/packaging/dist/
+src-tauri/resources/sidecar/
 src-tauri/target/
 .vite/
 .cache/

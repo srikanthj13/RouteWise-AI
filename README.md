@@ -230,3 +230,15 @@ npm run build
 - OpenAI integration hooks are pre-structured in `backend/app/services/ai_service.py`.
 - MongoDB is optional in local development because the application falls back gracefully to in-memory repositories.
 - Static assets (About Us images, team member portraits, brand logos, and UI graphics) are preserved directly under `frontend/public/`, `frontend/Pixelated Hover/`, and `UI:UX/`.
+
+---
+
+## License and Attribution
+
+**RouteWise AI** is open-source software licensed under the **Apache License, Version 2.0** (Copyright 2026 Srikanth J.). See [`LICENSE`](./LICENSE) and [`NOTICE`](./NOTICE) for the full terms and notices.
+
+Under the Apache License 2.0, you are free to use, modify, fork, contribute to, and commercially redistribute this project, provided you comply with the license conditions (including preserving copyright, license, and `NOTICE` attributions and marking modified files).
+
+**Requested Attribution:** If you create a fork or derivative project, we strongly request that you prominently acknowledge **RouteWise AI** as the original source or inspiration in your repository's `README`, documentation, or an equivalent visible location. This is a community attribution request and does not add legally enforceable restrictions beyond the standard Apache License 2.0 terms.
+
+For third-party dependencies, external runtime services, and asset licensing status, see [`THIRD_PARTY_LICENSES.md`](./THIRD_PARTY_LICENSES.md).

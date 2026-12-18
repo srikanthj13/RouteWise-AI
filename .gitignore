@@ -111,6 +111,12 @@ frontend/Pixelated Hover/
 !src-tauri/icons/*.png
 !src-tauri/icons/*.ico
 
+# Whitelist GitHub repository banner, diagrams, and desktop screenshots
+!assets/
+!assets/**
+!assets/screenshots/
+!assets/screenshots/*.png
+
 # ------------------------------------------------------------------------------
 # 6. Non-Source Project Reports, Presentations, and Office Documents
 # ------------------------------------------------------------------------------
@@ -178,7 +184,12 @@ frontend/dist-desktop/
 backend/packaging/build/
 backend/packaging/dist/
 src-tauri/resources/sidecar/
+src-tauri/resources/legal/
 src-tauri/target/
+build-logs/
+release-staging/
+.venv-test/
+**/.venv-test/
 .vite/
 .cache/
 .parcel-cache/

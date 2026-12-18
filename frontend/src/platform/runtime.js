@@ -1,7 +1,5 @@
 /**
- * Build-time and runtime target detection separating web vs. Tauri desktop builds.
- * Vite replaces `import.meta.env.VITE_APP_TARGET` statically so web builds dead-code
- * eliminate desktop-only `@tauri-apps/*` branches.
+ * Runtime detection helpers for the Tauri 2 desktop application.
  */
 
 export function isDesktopTarget() {
@@ -14,8 +12,4 @@ export function isTauriWebView() {
 
 export function isDesktopRuntime() {
   return isDesktopTarget() || isTauriWebView();
-}
-
-export function getRuntimeTarget() {
-  return isDesktopTarget() ? "desktop" : "web";
 }

@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { formatCurrency } from "../../utils/formatCurrency";
 import { formatDuration } from "../../utils/formatDuration";
@@ -43,16 +42,10 @@ const modeIcons = {
 
 function ResultCard({ route, highlighted = false }) {
   const icon = modeIcons[route.mode] || modeIcons.flight;
-  const { saveTrip, isAuthenticated } = useAuth();
+  const { saveTrip } = useAuth();
   const [saveStatus, setSaveStatus] = useState(null);
 
   async function handleSaveRoute() {
-    if (!isAuthenticated) {
-      setSaveStatus("unauth");
-      setTimeout(() => setSaveStatus(null), 3500);
-      return;
-    }
-
     try {
       await saveTrip({
         type: "route",
@@ -265,36 +258,26 @@ function ResultCard({ route, highlighted = false }) {
           </div>
 
           <div className="flex items-center gap-2">
-            {saveStatus === "unauth" ? (
-              <Link
-                to="/account"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-neutral-900 bg-neutral-900 text-white dark:border-white dark:bg-white dark:text-neutral-950 px-3 py-2 text-xs font-bold transition hover:opacity-90 cursor-pointer"
-                title="Sign in to save this trip"
-              >
-                <span>Sign in to save this trip</span>
-              </Link>
-            ) : (
-              <button
-                type="button"
-                onClick={handleSaveRoute}
-                className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition ${
-                  saveStatus === "saved"
-                    ? "border-neutral-900 bg-neutral-900 text-white dark:border-white dark:bg-white dark:text-neutral-950"
-                    : saveStatus === "error"
-                    ? "border-rose-300 bg-rose-50 text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300"
-                    : "border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-300 dark:hover:bg-neutral-800 cursor-pointer"
-                }`}
-                title="Save this route to your saved trips"
-              >
-                <span>
-                  {saveStatus === "saved"
-                    ? "✓ Saved"
-                    : saveStatus === "error"
-                    ? "Could not save. Please try again."
-                    : "Save"}
-                </span>
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={handleSaveRoute}
+              className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition ${
+                saveStatus === "saved"
+                  ? "border-neutral-900 bg-neutral-900 text-white dark:border-white dark:bg-white dark:text-neutral-950"
+                  : saveStatus === "error"
+                  ? "border-rose-300 bg-rose-50 text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300"
+                  : "border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-300 dark:hover:bg-neutral-800 cursor-pointer"
+              }`}
+              title="Save this route to your saved trips"
+            >
+              <span>
+                {saveStatus === "saved"
+                  ? "✓ Saved"
+                  : saveStatus === "error"
+                  ? "Could not save. Please try again."
+                  : "Save"}
+              </span>
+            </button>
 
             {route.booking_url && (
               <a

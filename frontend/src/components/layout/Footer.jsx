@@ -23,7 +23,7 @@ function Footer() {
           <Link to="/saved-trips" className="hover:text-black dark:hover:text-white transition">Saved Trips</Link>
           <Link to="/about" className="hover:text-black dark:hover:text-white transition">About</Link>
           <Link to="/privacy" className="hover:text-black dark:hover:text-white transition">Privacy Policy</Link>
-          <Link to="/account" className="hover:text-black dark:hover:text-white transition">Account</Link>
+          <Link to="/profile" className="hover:text-black dark:hover:text-white transition">Profile</Link>
         </nav>
       </div>
     </footer>

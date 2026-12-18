@@ -1,11 +1,9 @@
 import { Link } from "react-router-dom";
 import {
-  ArrowRight,
   Bookmark,
   Calendar,
   Clock,
   ExternalLink,
-  Lock,
   Plus,
   Trash2,
 } from "lucide-react";
@@ -17,7 +15,8 @@ import { formatDuration } from "../utils/formatDuration";
 import { handleExternalLinkClick } from "@/platform/externalLinks";
 
 function SavedTripsPage() {
-  const { savedTrips, deleteSavedTrip, isAuthenticated, loading } = useAuth();
+  const { savedTrips, deleteSavedTrip, loading, user } = useAuth();
+  const profileName = user?.display_name || user?.name;
 
   return (
     <main className="min-h-screen w-full px-4 sm:px-6 lg:px-8 pt-20 pb-12 bg-transparent transition-colors duration-300 flex flex-col justify-center items-center">
@@ -25,7 +24,7 @@ function SavedTripsPage() {
         {/* Top Action Bar */}
         <div className="flex justify-between items-center w-full px-1">
           <span className="font-mono text-xs font-bold uppercase tracking-wider text-muted-foreground">
-            {isAuthenticated ? "Your Private Saved Journeys" : "Saved Journeys"}
+            {profileName ? `${profileName}'s Saved Journeys` : "Your Saved Journeys"}
           </span>
           <Link to="/booking">
             <Button
@@ -40,7 +39,7 @@ function SavedTripsPage() {
           </Link>
         </div>
 
-        {/* Saved Trips Container: Translucent glass styling matching Booking & Account forms */}
+        {/* Saved Trips Container: Translucent glass styling matching Booking & Profile forms */}
         <div className="w-full rounded-3xl border border-neutral-200/60 bg-white/65 p-8 sm:p-12 lg:p-16 backdrop-blur-2xl transition-colors duration-300 dark:border-white/10 dark:bg-black/55 shadow-[0_30px_80px_rgba(0,0,0,0.06)] dark:shadow-[0_30px_90px_rgba(0,0,0,0.7)]">
           {loading ? (
             /* Loading state */
@@ -50,36 +49,15 @@ function SavedTripsPage() {
                 Loading your saved journeys...
               </p>
             </div>
-          ) : !isAuthenticated ? (
-            /* Signed-out state: never show previous user's private trips */
-            <div className="flex min-h-64 flex-col items-center justify-center text-center max-w-md mx-auto space-y-3">
-              <div className="size-12 rounded-2xl bg-secondary/80 flex items-center justify-center mb-1">
-                <Lock className="size-6 text-muted-foreground" />
-              </div>
-              <h2 className="text-lg font-bold text-foreground tracking-tight">
-                Sign in to view your saved journeys
-              </h2>
-              <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-                Your saved routes, multimodal connections, and personalized itineraries are private and tied exclusively to your RouteWise AI account.
-              </p>
-              <div className="pt-2">
-                <Link to="/account">
-                  <Button variant="default" size="sm" className="cursor-pointer">
-                    <span>Sign In with Email OTP</span>
-                    <ArrowRight className="size-3.5" />
-                  </Button>
-                </Link>
-              </div>
-            </div>
           ) : !savedTrips || savedTrips.length === 0 ? (
-            /* Authenticated Empty State */
+            /* Empty State */
             <div className="flex min-h-64 flex-col items-center justify-center text-center">
               <Bookmark className="size-9 text-muted-foreground mb-3" strokeWidth={1.5} />
               <p className="text-base font-semibold text-foreground">
                 No saved journeys yet
               </p>
               <p className="mt-1 text-xs sm:text-sm text-muted-foreground max-w-sm">
-                Search routes or synthesize custom itineraries on the Booking page and click "Save" to bookmark them here.
+                Search routes or synthesize custom itineraries on the Booking page and click "Save" to store them in this profile&apos;s encrypted vault.
               </p>
               <div className="mt-4">
                 <Link to="/booking">
@@ -90,7 +68,7 @@ function SavedTripsPage() {
               </div>
             </div>
           ) : (
-            /* Authenticated Saved Trips Grid */
+            /* Saved Trips Grid */
             <div className="grid gap-5 sm:grid-cols-2">
               {savedTrips.map((trip) => (
                 <article
@@ -101,7 +79,11 @@ function SavedTripsPage() {
                     <div className="flex items-center justify-between gap-3">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="rounded-md border border-sidebar-border bg-background/80 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-foreground">
-                          {trip.type === "itinerary" ? "Itinerary" : trip.mode || "Route"}
+                          {trip.type === "itinerary"
+                            ? "Itinerary"
+                            : trip.type === "budget"
+                            ? trip.tier || "Budget"
+                            : trip.mode || "Route"}
                         </span>
                         {trip.saved_at && (
                           <span className="flex items-center gap-1 font-mono text-[10px] text-muted-foreground">
@@ -136,6 +118,16 @@ function SavedTripsPage() {
                       <p className="text-xs sm:text-sm text-muted-foreground line-clamp-3 leading-relaxed font-sans">
                         {trip.summary}
                       </p>
+                    ) : trip.type === "budget" ? (
+                      <div className="flex items-center justify-between pt-3 border-t border-sidebar-border/60 text-xs sm:text-sm">
+                        <span className="font-mono text-muted-foreground">
+                          {trip.days ? `${trip.days} Days` : "Budget"}
+                          {trip.travelers ? ` • ${trip.travelers} Traveler${trip.travelers > 1 ? "s" : ""}` : ""}
+                        </span>
+                        <span className="font-mono text-base font-bold text-foreground">
+                          {trip.total_cost ? formatCurrency(trip.total_cost, "INR") : ""}
+                        </span>
+                      </div>
                     ) : (
                       <div className="flex items-center justify-between pt-3 border-t border-sidebar-border/60 text-xs sm:text-sm">
                         <span className="flex items-center gap-1.5 font-mono text-muted-foreground">

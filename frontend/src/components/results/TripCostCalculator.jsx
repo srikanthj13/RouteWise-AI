@@ -1,5 +1,4 @@
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
 import { formatCurrency } from "../../utils/formatCurrency";
 import { useAuth } from "../../context/AuthContext";
 
@@ -35,7 +34,7 @@ function TripCostCalculator({ route, destination, initialDays = 3 }) {
   const [days, setDays] = useState(initialDays || 3);
   const [tier, setTier] = useState("comfort");
   const [saveBudgetStatus, setSaveBudgetStatus] = useState(null);
-  const { saveTrip, isAuthenticated } = useAuth();
+  const { saveTrip } = useAuth();
 
   const currentTier = TIER_RATES[tier] || TIER_RATES.comfort;
 
@@ -74,12 +73,6 @@ function TripCostCalculator({ route, destination, initialDays = 3 }) {
   const sightPct = Math.max(0, 100 - (transitPct + stayPct + foodPct + localPct));
 
   async function handleSaveBudget() {
-    if (!isAuthenticated) {
-      setSaveBudgetStatus("unauth");
-      setTimeout(() => setSaveBudgetStatus(null), 3500);
-      return;
-    }
-
     try {
       await saveTrip({
         type: "budget",
@@ -116,40 +109,30 @@ function TripCostCalculator({ route, destination, initialDays = 3 }) {
         </span>
 
         {/* Save budget button */}
-        {saveBudgetStatus === "unauth" ? (
-          <Link
-            to="/account"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-primary bg-primary px-3 py-1.5 font-mono text-xs font-semibold text-primary-foreground transition hover:opacity-90 shadow-xs cursor-pointer"
-            title="Sign in to save this trip"
-          >
-            <span>Sign in to save this trip</span>
-          </Link>
-        ) : (
-          <button
-            type="button"
-            onClick={handleSaveBudget}
-            className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 font-mono text-xs font-semibold transition cursor-pointer shadow-xs ${
-              saveBudgetStatus === "saved"
-                ? "border-primary bg-primary text-primary-foreground"
-                : saveBudgetStatus === "error"
-                ? "border-rose-300 bg-rose-50 text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300"
-                : "border-sidebar-border bg-secondary/80 text-foreground hover:bg-secondary"
-            }`}
-          >
-            {saveBudgetStatus === "saved" ? (
-              <span>✓ Budget Saved</span>
-            ) : saveBudgetStatus === "error" ? (
-              <span>Could not save. Please try again.</span>
-            ) : (
-              <>
-                <svg className="h-3.5 w-3.5 text-muted-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
-                </svg>
-                <span>Save Budget</span>
-              </>
-            )}
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={handleSaveBudget}
+          className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 font-mono text-xs font-semibold transition cursor-pointer shadow-xs ${
+            saveBudgetStatus === "saved"
+              ? "border-primary bg-primary text-primary-foreground"
+              : saveBudgetStatus === "error"
+              ? "border-rose-300 bg-rose-50 text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300"
+              : "border-sidebar-border bg-secondary/80 text-foreground hover:bg-secondary"
+          }`}
+        >
+          {saveBudgetStatus === "saved" ? (
+            <span>✓ Budget Saved</span>
+          ) : saveBudgetStatus === "error" ? (
+            <span>Could not save. Please try again.</span>
+          ) : (
+            <>
+              <svg className="h-3.5 w-3.5 text-muted-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+              </svg>
+              <span>Save Budget</span>
+            </>
+          )}
+        </button>
       </div>
 
       {/* Interactive Controls Bar */}

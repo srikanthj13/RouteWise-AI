@@ -1,0 +1,396 @@
+name: RouteWise AI Desktop Release Build
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_version:
+        description: "Release version label for artifact naming (must match package/tauri version)"
+        required: false
+        default: "0.1.0"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-desktop:
+    name: Build (${{ matrix.platform_id }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform_id: macos-arm64
+            runner: macos-15
+            os_kind: macos
+            python_arch: arm64
+            rust_target: aarch64-apple-darwin
+            bundles: "app,dmg"
+            sidecar_bin: "backend/packaging/dist/routewise-backend/routewise-backend"
+            bundle_dir: "src-tauri/target/aarch64-apple-darwin/release/bundle"
+
+          - platform_id: macos-x64
+            runner: macos-15-intel
+            os_kind: macos
+            python_arch: x64
+            rust_target: x86_64-apple-darwin
+            bundles: "app,dmg"
+            sidecar_bin: "backend/packaging/dist/routewise-backend/routewise-backend"
+            bundle_dir: "src-tauri/target/x86_64-apple-darwin/release/bundle"
+
+          - platform_id: windows-x64
+            runner: windows-latest
+            os_kind: windows
+            python_arch: x64
+            rust_target: x86_64-pc-windows-msvc
+            bundles: "msi,nsis"
+            sidecar_bin: "backend/packaging/dist/routewise-backend/routewise-backend.exe"
+            bundle_dir: "src-tauri/target/x86_64-pc-windows-msvc/release/bundle"
+
+          - platform_id: windows-arm64
+            runner: windows-11-arm
+            os_kind: windows
+            python_arch: arm64
+            rust_target: aarch64-pc-windows-msvc
+            # WiX Toolset v3 does not produce native ARM64 MSIs reliably; NSIS builds native ARM64 .exe installers.
+            bundles: "nsis"
+            sidecar_bin: "backend/packaging/dist/routewise-backend/routewise-backend.exe"
+            bundle_dir: "src-tauri/target/aarch64-pc-windows-msvc/release/bundle"
+
+          - platform_id: linux-x64
+            runner: ubuntu-22.04
+            os_kind: linux
+            python_arch: x64
+            rust_target: x86_64-unknown-linux-gnu
+            bundles: "deb,appimage"
+            sidecar_bin: "backend/packaging/dist/routewise-backend/routewise-backend"
+            bundle_dir: "src-tauri/target/x86_64-unknown-linux-gnu/release/bundle"
+
+          - platform_id: linux-arm64
+            runner: ubuntu-24.04-arm
+            os_kind: linux
+            python_arch: arm64
+            rust_target: aarch64-unknown-linux-gnu
+            # Native DEB packages are built reliably on ubuntu-24.04-arm; AppImage tooling (linuxdeploy aarch64 / FUSE) is omitted unless validated on target.
+            bundles: "deb"
+            sidecar_bin: "backend/packaging/dist/routewise-backend/routewise-backend"
+            bundle_dir: "src-tauri/target/aarch64-unknown-linux-gnu/release/bundle"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Prepare logs directory
+        shell: bash
+        run: mkdir -p build-logs
+
+      - name: Install Linux Tauri system dependencies
+        if: matrix.os_kind == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libwebkit2gtk-4.1-dev \
+            build-essential \
+            curl \
+            wget \
+            file \
+            libxdo-dev \
+            libssl-dev \
+            libayatana-appindicator3-dev \
+            librsvg2-dev \
+            patchelf \
+            libfuse2 || sudo apt-get install -y \
+            libwebkit2gtk-4.1-dev \
+            build-essential \
+            curl \
+            wget \
+            file \
+            libxdo-dev \
+            libssl-dev \
+            libayatana-appindicator3-dev \
+            librsvg2-dev \
+            patchelf
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Setup Python 3.11 (${{ matrix.python_arch }})
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          architecture: ${{ matrix.python_arch }}
+
+      - name: Validate release version consistency
+        shell: bash
+        run: |
+          python - << 'EOF'
+          import json, sys, tomllib
+
+          requested = "${{ inputs.release_version }}".strip()
+          with open("frontend/package.json", "r", encoding="utf-8") as f:
+              pkg_ver = str(json.load(f).get("version", "")).strip()
+          with open("src-tauri/tauri.conf.json", "r", encoding="utf-8") as f:
+              tauri_ver = str(json.load(f).get("version", "")).strip()
+          with open("src-tauri/Cargo.toml", "rb") as f:
+              cargo_ver = str(tomllib.load(f).get("package", {}).get("version", "")).strip()
+
+          versions = {
+              "workflow_dispatch input (release_version)": requested,
+              "frontend/package.json": pkg_ver,
+              "src-tauri/tauri.conf.json": tauri_ver,
+              "src-tauri/Cargo.toml": cargo_ver,
+          }
+          for label, ver in versions.items():
+              print(f"{label}: {ver}")
+          if len(set(versions.values())) != 1 or not requested:
+              print("ERROR: Release version mismatch across workflow input and project manifests!", file=sys.stderr)
+              sys.exit(1)
+          EOF
+
+      - name: Verify native Python 3.11 architecture
+        shell: bash
+        run: |
+          python - << 'EOF'
+          import platform, struct, sys
+          machine = platform.machine().lower()
+          expected = "${{ matrix.python_arch }}".lower()
+          bits = struct.calcsize("P") * 8
+          print(f"Python {sys.version} | machine={machine} | expected={expected} | bits={bits}")
+          if sys.version_info[:2] != (3, 11):
+              sys.exit(f"Expected Python 3.11, got {sys.version_info[:2]}")
+          if bits != 64:
+              sys.exit(f"Expected 64-bit Python interpreter, got {bits}-bit")
+          if expected == "arm64" and machine not in ("arm64", "aarch64"):
+              sys.exit(f"Expected native ARM64 Python interpreter, got machine={machine}")
+          if expected == "x64" and machine not in ("x86_64", "amd64"):
+              sys.exit(f"Expected native x64 Python interpreter, got machine={machine}")
+          EOF
+
+      - name: Setup Rust toolchain (${{ matrix.rust_target }})
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.rust_target }}
+
+      - name: Create clean Python desktop venv and install pinned binary-wheel runtime dependencies
+        shell: bash
+        run: |
+          python -m venv backend/.venv
+          if [ "${{ matrix.os_kind }}" = "windows" ]; then
+            PY="backend/.venv/Scripts/python.exe"
+          else
+            PY="backend/.venv/bin/python"
+          fi
+          "$PY" -m pip install --upgrade pip
+          "$PY" -m pip install --only-binary=:all: -r backend/requirements-desktop.txt
+          "$PY" -m pip install --only-binary=:all: pyinstaller==6.22.3
+
+      - name: Build native PyInstaller desktop sidecar
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "${{ matrix.os_kind }}" = "windows" ]; then
+            PYI="backend/.venv/Scripts/pyinstaller.exe"
+          else
+            PYI="backend/.venv/bin/pyinstaller"
+          fi
+          "$PYI" \
+            --noconfirm \
+            --clean \
+            --distpath backend/packaging/dist \
+            --workpath backend/packaging/build \
+            backend/packaging/routewise-backend.spec 2>&1 | tee build-logs/pyinstaller-${{ matrix.platform_id }}.log
+
+      - name: Smoke test frozen PyInstaller sidecar in isolated clean environment
+        shell: bash
+        run: |
+          if [ "${{ matrix.os_kind }}" = "windows" ]; then
+            PY="backend/.venv/Scripts/python.exe"
+          else
+            PY="backend/.venv/bin/python"
+          fi
+          "$PY" - << 'EOF'
+          import json, os, secrets, subprocess, tempfile, httpx
+          exe = os.path.abspath("${{ matrix.sidecar_bin }}")
+          tok = secrets.token_hex(32)
+          with tempfile.TemporaryDirectory() as td:
+              env = {
+                  k: os.environ[k]
+                  for k in ("PATH", "SYSTEMROOT", "WINDIR", "TEMP", "TMP", "SYSTEMDRIVE", "COMSPEC", "PATHEXT")
+                  if k in os.environ
+              }
+              p = subprocess.Popen(
+                  [exe],
+                  cwd=td,
+                  env=env,
+                  stdin=subprocess.PIPE,
+                  stdout=subprocess.PIPE,
+                  stderr=subprocess.PIPE,
+                  text=True,
+              )
+              p.stdin.write(json.dumps({
+                  "v": 1,
+                  "req_id": "ci-init",
+                  "type": "init",
+                  "sidecar_token": tok,
+                  "app_data_dir": os.path.join(td, "data"),
+                  "logs_dir": os.path.join(td, "logs"),
+                  "profiles_dir": os.path.join(td, "profiles"),
+              }) + "\n")
+              p.stdin.flush()
+              ready = json.loads(p.stdout.readline())
+              assert ready["type"] == "ready", ready
+              r = httpx.get(
+                  f"http://127.0.0.1:{ready['port']}/health",
+                  headers={"X-RouteWise-Sidecar-Token": tok},
+                  timeout=10,
+              )
+              assert r.status_code == 200 and r.json()["trains_loaded"] is True, r.text
+              p.stdin.write(json.dumps({"v": 1, "req_id": "ci-stop", "type": "shutdown"}) + "\n")
+              p.stdin.flush()
+              ack = json.loads(p.stdout.readline())
+              assert ack["type"] == "ack" and ack["op"] == "shutdown", ack
+              assert p.wait(timeout=10) == 0
+              print("Frozen sidecar smoke test passed on port", ready["port"])
+          EOF
+
+      - name: Stage sidecar and legal notices into src-tauri/resources
+        shell: bash
+        run: |
+          npm --prefix frontend ci
+          npm --prefix frontend run stage:resources
+
+      - name: Audit staged sidecar and frontend desktop bundle for excluded artifacts
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm --prefix frontend run build:desktop 2>&1 | tee build-logs/frontend-build-${{ matrix.platform_id }}.log
+          if grep -RniE "send-otp|verify-otp|brevo|routewise_token|routewise_guest_saved_trips|Sign In with Email OTP|Sign in to save this trip|VITE_API_BASE_URL" frontend/dist-desktop; then
+            echo "ERROR: Obsolete auth or web string detected in frontend/dist-desktop"
+            exit 1
+          fi
+          if find src-tauri/resources/sidecar/routewise-backend \( -iname "*mongo*" -o -iname "*motor*" -o -iname "*brevo*" -o -iname "*pytest*" -o -iname "*.env*" \) | grep -q .; then
+            echo "ERROR: Excluded artifact found inside staged sidecar"
+            exit 1
+          fi
+          for legal_file in LICENSE NOTICE THIRD_PARTY_LICENSES.md; do
+            if [ ! -f "src-tauri/resources/legal/$legal_file" ]; then
+              echo "ERROR: Missing staged legal file src-tauri/resources/legal/$legal_file"
+              exit 1
+            fi
+          done
+
+      - name: Run Python backend pytest suite (isolated test venv)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m venv backend/.venv-test
+          if [ "${{ matrix.os_kind }}" = "windows" ]; then
+            TPY=".venv-test/Scripts/python.exe"
+          else
+            TPY=".venv-test/bin/python"
+          fi
+          (
+            cd backend
+            "$TPY" -m pip install --upgrade pip
+            "$TPY" -m pip install --only-binary=:all: -r requirements-desktop.txt
+            "$TPY" -m pip install --only-binary=:all: pytest==9.2.0
+            "$TPY" -m pytest tests -v 2>&1 | tee ../build-logs/backend-pytest-${{ matrix.platform_id }}.log
+          )
+
+      - name: Run Rust unit and E2E sidecar/vault tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo test --manifest-path src-tauri/Cargo.toml --target ${{ matrix.rust_target }} 2>&1 | tee build-logs/cargo-test-${{ matrix.platform_id }}.log
+
+      - name: Build Tauri desktop application and native installers
+        shell: bash
+        env:
+          NO_STRIP: ${{ matrix.os_kind == 'linux' && 'true' || '' }}
+        run: |
+          set -euo pipefail
+          npm --prefix frontend run tauri build -- --target ${{ matrix.rust_target }} --bundles ${{ matrix.bundles }} 2>&1 | tee build-logs/tauri-build-${{ matrix.platform_id }}.log
+
+      - name: Collect distributable installers and generate SHA-256 checksums
+        shell: bash
+        run: |
+          set -euo pipefail
+          STAGING_DIR="$PWD/release-staging/${{ matrix.platform_id }}"
+          mkdir -p "$STAGING_DIR"
+
+          find "${{ matrix.bundle_dir }}" -maxdepth 3 -type f \( -name "*.dmg" -o -name "*.exe" -o -name "*.msi" -o -name "*.deb" -o -name "*.AppImage" \) -exec cp {} "$STAGING_DIR/" \;
+
+          if [ "${{ matrix.os_kind }}" = "macos" ]; then
+            APP_BUNDLE_DIR="${{ matrix.bundle_dir }}/macos"
+            if [ ! -d "$APP_BUNDLE_DIR/RouteWise AI.app" ]; then
+              echo "ERROR: Expected macOS app bundle missing at $APP_BUNDLE_DIR/RouteWise AI.app" >&2
+              exit 1
+            fi
+            APP_ZIP_PATH="$STAGING_DIR/RouteWise-AI-${{ inputs.release_version }}-${{ matrix.platform_id }}.app.zip"
+            rm -f "$APP_ZIP_PATH"
+            (cd "$APP_BUNDLE_DIR" && zip -qry "$APP_ZIP_PATH" "RouteWise AI.app")
+            if [ ! -s "$APP_ZIP_PATH" ]; then
+              echo "ERROR: Generated .app.zip is missing or empty at $APP_ZIP_PATH" >&2
+              exit 1
+            fi
+          fi
+
+          IFS=',' read -ra EXPECTED_BUNDLES <<< "${{ matrix.bundles }}"
+          for bundle in "${EXPECTED_BUNDLES[@]}"; do
+            case "$bundle" in
+              app)
+                pattern="*.app.zip"
+                ;;
+              dmg)
+                pattern="*.dmg"
+                ;;
+              msi)
+                pattern="*.msi"
+                ;;
+              nsis)
+                pattern="*.exe"
+                ;;
+              deb)
+                pattern="*.deb"
+                ;;
+              appimage)
+                pattern="*.AppImage"
+                ;;
+              *)
+                echo "ERROR: Unknown bundle type '$bundle' in matrix.bundles" >&2
+                exit 1
+                ;;
+            esac
+            if ! find "$STAGING_DIR" -maxdepth 1 -type f -name "$pattern" -size +0c | grep -q .; then
+              echo "ERROR: Expected non-empty '$bundle' artifact ($pattern) missing in $STAGING_DIR" >&2
+              exit 1
+            fi
+          done
+
+          cd "$STAGING_DIR"
+          rm -f "SHA256SUMS-${{ matrix.platform_id }}.txt"
+          if command -v sha256sum >/dev/null 2>&1; then
+            sha256sum * > "../SHA256SUMS-${{ matrix.platform_id }}.txt"
+          else
+            shasum -a 256 * > "../SHA256SUMS-${{ matrix.platform_id }}.txt"
+          fi
+          mv "../SHA256SUMS-${{ matrix.platform_id }}.txt" "SHA256SUMS-${{ matrix.platform_id }}.txt"
+          ls -la
+          cat "SHA256SUMS-${{ matrix.platform_id }}.txt"
+
+      - name: Upload platform installers, checksums, and logs (staged — not published)
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: routewise-desktop-${{ matrix.platform_id }}
+          path: |
+            release-staging/${{ matrix.platform_id }}/*
+            build-logs/*-${{ matrix.platform_id }}.log
+          retention-days: 30

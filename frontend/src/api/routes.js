@@ -1,22 +1,13 @@
-import request from "./client";
+import { invokeSidecarApi } from "../platform/backendBridge";
 
 export function searchRoutes(payload) {
-  return request("/routes/search", {
-    method: "POST",
-    body: JSON.stringify(payload)
-  });
+  return invokeSidecarApi("POST", "/api/v1/routes/search", payload);
 }
 
 export function getRecommendation(payload) {
-  return request("/recommendation", {
-    method: "POST",
-    body: JSON.stringify(payload)
-  });
+  return invokeSidecarApi("POST", "/api/v1/recommendation", payload);
 }
 
 export function generateItinerary(payload) {
-  return request("/itinerary/generate", {
-    method: "POST",
-    body: JSON.stringify(payload)
-  });
+  return invokeSidecarApi("POST", "/api/v1/itinerary/generate", payload);
 }

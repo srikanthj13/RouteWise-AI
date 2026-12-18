@@ -123,6 +123,20 @@ class SharedAppRegistry:
         loop = asyncio.get_running_loop()
         await loop.run_in_executor(self._executor, self._ensure_conn)
 
+    def _profile_name_exists_sync(self, display_name: str) -> bool:
+        cleaned_name = display_name.strip()
+        if not cleaned_name:
+            return False
+        conn = self._ensure_conn()
+        row = conn.execute(
+            "SELECT 1 FROM profiles WHERE LOWER(TRIM(display_name)) = LOWER(?) LIMIT 1",
+            (cleaned_name,),
+        ).fetchone()
+        return row is not None
+
+    def profile_name_exists_sync(self, display_name: str) -> bool:
+        return self._executor.submit(self._profile_name_exists_sync, display_name).result()
+
     def _register_profile_sync(
         self,
         profile_id: str,
@@ -138,6 +152,13 @@ class SharedAppRegistry:
 
         created_at = _utc_now_iso()
         conn = self._ensure_conn()
+        existing_name = conn.execute(
+            "SELECT id FROM profiles WHERE LOWER(TRIM(display_name)) = LOWER(?) LIMIT 1",
+            (cleaned_name,),
+        ).fetchone()
+        if existing_name is not None:
+            raise ValueError("A local profile with this name already exists")
+
         with conn:
             conn.execute(
                 """
@@ -220,6 +241,71 @@ class SharedAppRegistry:
 
     def get_profile_sync(self, profile_id: str) -> dict[str, Any] | None:
         return self._executor.submit(self._get_profile_sync, profile_id).result()
+
+    def _update_profile_display_sync(
+        self,
+        profile_id: str,
+        display_name: str,
+        initials: str | None = None,
+    ) -> dict[str, Any]:
+        validate_profile_id(profile_id)
+        cleaned_name = display_name.strip()
+        if not cleaned_name or len(cleaned_name) > 64:
+            raise ValueError("display_name must be 1..=64 characters")
+
+        conn = self._ensure_conn()
+        existing = conn.execute(
+            "SELECT id, accent_color, created_at, last_unlocked_at, vault_version FROM profiles WHERE id = ?",
+            (profile_id,),
+        ).fetchone()
+        if existing is None:
+            raise ValueError("Profile not found")
+
+        conflict = conn.execute(
+            "SELECT id FROM profiles WHERE LOWER(TRIM(display_name)) = LOWER(?) AND id != ? LIMIT 1",
+            (cleaned_name, profile_id),
+        ).fetchone()
+        if conflict is not None:
+            raise ValueError("A local profile with this name already exists")
+
+        resolved_initials = (initials or "").strip() or derive_initials(cleaned_name)
+        with conn:
+            conn.execute(
+                "UPDATE profiles SET display_name = ?, initials = ? WHERE id = ?",
+                (cleaned_name, resolved_initials, profile_id),
+            )
+        return {
+            "id": profile_id,
+            "display_name": cleaned_name,
+            "initials": resolved_initials,
+            "accent_color": existing["accent_color"],
+            "created_at": existing["created_at"],
+            "last_unlocked_at": existing["last_unlocked_at"],
+            "vault_version": existing["vault_version"],
+        }
+
+    def update_profile_display_sync(
+        self,
+        profile_id: str,
+        display_name: str,
+        initials: str | None = None,
+    ) -> dict[str, Any]:
+        return self._executor.submit(
+            self._update_profile_display_sync,
+            profile_id,
+            display_name,
+            initials,
+        ).result()
+
+    def _delete_profile_sync(self, profile_id: str) -> bool:
+        validate_profile_id(profile_id)
+        conn = self._ensure_conn()
+        with conn:
+            cur = conn.execute("DELETE FROM profiles WHERE id = ?", (profile_id,))
+        return cur.rowcount > 0
+
+    def delete_profile_sync(self, profile_id: str) -> bool:
+        return self._executor.submit(self._delete_profile_sync, profile_id).result()
 
     def _close_sync(self) -> None:
         if self._conn is not None:

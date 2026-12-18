@@ -53,17 +53,19 @@ function collectCuratedPublicAssets() {
 }
 
 /**
- * Rewrites index.html script entrypoint solely for desktop builds while leaving
- * frontend/index.html untouched for the web deployment pipeline.
+ * Ensures index.html resolves the desktop entrypoint (`src/main-desktop.jsx`).
  */
 function desktopHtmlEntryPlugin() {
   return {
     name: "routewise-desktop-html-entry",
-    transformIndexHtml(html) {
-      return html.replace(
-        'src="/src/main.jsx"',
-        'src="/src/main-desktop.jsx"'
-      );
+    transformIndexHtml: {
+      order: "pre",
+      handler(html) {
+        return html.replace(
+          'src="/src/main.jsx"',
+          'src="/src/main-desktop.jsx"'
+        );
+      },
     },
   };
 }

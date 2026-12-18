@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
 
 import SearchForm from "@/components/search/SearchForm";
 import { useAuth } from "@/context/AuthContext";
@@ -40,7 +39,7 @@ function DashboardMainContent({
 }: DashboardViewProps) {
   const { activeSection } = useDashboardNavigation();
   const [isEditingSearch, setIsEditingSearch] = useState(false);
-  const { savedTrips, saveTrip, isAuthenticated } = useAuth();
+  const { savedTrips, saveTrip } = useAuth();
   const [justSaved, setJustSaved] = useState(false);
   const [saveStatus, setSaveStatus] = useState<string | null>(null);
 
@@ -69,12 +68,6 @@ function DashboardMainContent({
 
   async function handleBookmarkTrip() {
     if (!hasTrip) return;
-
-    if (!isAuthenticated) {
-      setSaveStatus("Sign in to save this trip.");
-      setTimeout(() => setSaveStatus(null), 4000);
-      return;
-    }
 
     if (isTripSaved) {
       setSaveStatus("Trip already saved in Saved Trips");
@@ -280,18 +273,10 @@ function DashboardMainContent({
         {/* ── ONLY THE CURRENTLY SELECTED SECTION IS DISPLAYED ── */}
         {renderActiveSection()}
 
-        {/* Floating feedback notification with Sign In action */}
+        {/* Floating feedback notification */}
         {saveStatus && (
           <div className="fixed bottom-6 right-6 z-50 flex items-center gap-3 rounded-2xl border border-sidebar-border bg-sidebar/95 px-4 py-3 shadow-2xl backdrop-blur-xl animate-in fade-in slide-in-from-bottom-3 duration-200 text-xs font-semibold text-foreground">
             <span>{saveStatus}</span>
-            {!isAuthenticated && (
-              <Link
-                to="/account"
-                className="rounded-lg bg-foreground text-background px-2.5 py-1 text-xs font-bold hover:opacity-90 transition cursor-pointer"
-              >
-                Sign In
-              </Link>
-            )}
           </div>
         )}
       </div>

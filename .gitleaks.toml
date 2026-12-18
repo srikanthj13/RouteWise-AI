@@ -1,0 +1,26 @@
+# RouteWise AI — Narrowly Scoped Gitleaks Configuration
+# Extends Gitleaks built-in secret rules while excluding gitignored build
+# outputs and a single documented unit-test fixture passphrase in crypto.rs.
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Exclude gitignored build caches, virtualenvs, and compiled artifacts"
+paths = [
+  '''^src-tauri/target/''',
+  '''^src-tauri/resources/''',
+  '''^frontend/node_modules/''',
+  '''^frontend/dist-desktop/''',
+  '''^backend/\.venv/''',
+  '''^backend/\.venv-test/''',
+  '''^backend/packaging/dist/''',
+  '''^backend/packaging/build/''',
+  '''^release-staging/''',
+  '''^build-logs/''',
+]
+
+[[allowlists]]
+description = "Unit-test fixture passphrase in Rust crypto module test suite"
+paths = ['''^src-tauri/src/crypto\.rs$''']
+regexes = ['''let password = "Correct-Horse-Battery-Staple-99";''']

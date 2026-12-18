@@ -23,7 +23,7 @@ from app.desktop_protocol import (
     read_bounded_line,
     validate_init_frame,
 )
-from app.main import app as web_app
+from app.main import app as desktop_asgi_app
 from app.main_desktop import create_desktop_app
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
@@ -113,30 +113,46 @@ def test_secret_redaction_filter():
     assert redacted.count("[REDACTED]") >= 2
 
 
-def test_desktop_settings_ignore_env_and_preserve_web_app():
+def test_desktop_settings_exclude_email_auth_and_mongo():
     desktop_settings = create_desktop_settings()
     assert desktop_settings.is_desktop_mode is True
     assert desktop_settings.app_env == "desktop"
-    assert desktop_settings.mongodb_uri == ""
-    assert desktop_settings.brevo_api_key == ""
+    assert desktop_settings.storage_backend == "desktop"
     assert desktop_settings.openai_api_key == ""
     assert desktop_settings.ai_provider == "mock"
 
-    # Web app still preserves existing settings & routers untouched
-    assert settings.is_desktop_mode is False
-    web_paths = {route.path for route in web_app.routes}
-    assert "/health" in web_paths
-    assert "/api/v1/auth/send-otp" in web_paths
-    assert "/api/v1/routes/search" in web_paths
-    assert "/uploads" in web_paths
+    for removed_attr in (
+        "mongodb_uri",
+        "mongodb_db_name",
+        "brevo_api_key",
+        "brevo_sender_email",
+        "smtp_host",
+        "smtp_user",
+        "smtp_password",
+        "otp_expire_minutes",
+        "session_secret",
+        "frontend_origin",
+    ):
+        assert not hasattr(desktop_settings, removed_attr)
+
+    assert settings.is_desktop_mode is True
+    asgi_paths = {route.path for route in desktop_asgi_app.routes}
+    assert "/health" in asgi_paths
+    assert "/api/v1/routes/search" in asgi_paths
+    assert "/api/v1/recommendation" in asgi_paths
+    assert "/api/v1/itinerary/generate" in asgi_paths
+    assert "/api/v1/auth/send-otp" not in asgi_paths
+    assert "/api/v1/auth/verify-otp" not in asgi_paths
+    assert "/api/v1/auth/me" not in asgi_paths
+    assert "/uploads" not in asgi_paths
 
 
 def test_desktop_app_token_host_guards_and_no_silent_memory_fallback(tmp_path, monkeypatch):
     token = secrets.token_hex(32)
     monkeypatch.setattr(settings, "desktop_mode", True)
     monkeypatch.setattr(settings, "storage_backend", "desktop")
-    route_cache_repo._memory_cache.clear()
-    itinerary_repo._memory_store.clear()
+    assert not hasattr(route_cache_repo, "_memory_cache")
+    assert not hasattr(itinerary_repo, "_memory_store")
 
     desktop_app = create_desktop_app(
         sidecar_token=token,
@@ -147,6 +163,7 @@ def test_desktop_app_token_host_guards_and_no_silent_memory_fallback(tmp_path, m
 
     desktop_paths = {route.path for route in desktop_app.routes}
     assert "/api/v1/auth/send-otp" not in desktop_paths
+    assert "/api/v1/auth/verify-otp" not in desktop_paths
     assert "/uploads" not in desktop_paths
 
     with TestClient(desktop_app) as client:
@@ -172,6 +189,22 @@ def test_desktop_app_token_host_guards_and_no_silent_memory_fallback(tmp_path, m
         assert hdata["storage_ready"] is False
         assert hdata["trains_loaded"] is True
 
+        # Locked vault endpoints reject access with 423 Locked
+        assert (
+            client.get(
+                "/api/v1/desktop/profile",
+                headers={"X-RouteWise-Sidecar-Token": token},
+            ).status_code
+            == 423
+        )
+        assert (
+            client.get(
+                "/api/v1/desktop/saved-trips",
+                headers={"X-RouteWise-Sidecar-Token": token},
+            ).status_code
+            == 423
+        )
+
         # Stateless recommendation endpoint works offline with token
         rec_res = client.post(
             "/api/v1/recommendation",
@@ -191,7 +224,7 @@ def test_desktop_app_token_host_guards_and_no_silent_memory_fallback(tmp_path, m
         assert rec_res.json()["best_route"]["id"] == "train-12821"
 
         # Persistent repository operations must fail explicitly (503) rather than
-        # silently falling back to _memory_cache / _memory_store.
+        # silently falling back to in-memory storage.
         search_res = client.post(
             "/api/v1/routes/search",
             headers={"X-RouteWise-Sidecar-Token": token},
@@ -204,7 +237,6 @@ def test_desktop_app_token_host_guards_and_no_silent_memory_fallback(tmp_path, m
             },
         )
         assert search_res.status_code == 503
-        assert route_cache_repo._memory_cache == {}
 
         itin_res = client.post(
             "/api/v1/itinerary/generate",
@@ -218,7 +250,6 @@ def test_desktop_app_token_host_guards_and_no_silent_memory_fallback(tmp_path, m
             },
         )
         assert itin_res.status_code == 503
-        assert itinerary_repo._memory_store == []
 
 
 def _spawn_sidecar_subprocess() -> subprocess.Popen[str]:

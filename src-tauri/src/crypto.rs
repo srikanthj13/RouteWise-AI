@@ -17,6 +17,8 @@ use zeroize::{Zeroize, ZeroizeOnDrop, Zeroizing};
 use crate::paths::validate_profile_id;
 
 pub const VAULT_SCHEMA_VERSION: u32 = 1;
+pub const AVATAR_BLOB_VERSION: u32 = 1;
+pub const MAX_AVATAR_BYTES: usize = 5 * 1024 * 1024;
 pub const ARGON2_ALGORITHM_NAME: &str = "argon2id";
 pub const ARGON2_MEMORY_KIB: u32 = 65_536;
 pub const ARGON2_ITERATIONS: u32 = 3;
@@ -429,13 +431,180 @@ pub fn unwrap_vault_metadata(
     })
 }
 
-pub fn write_vault_metadata_atomic(meta_path: &Path, meta: &VaultMetadata) -> Result<(), String> {
-    let serialized = serde_json::to_vec_pretty(meta)
-        .map_err(|e| format!("Failed serializing vault.meta.json: {e}"))?;
-    let parent = meta_path
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct EncryptedAvatarBlob {
+    pub version: u32,
+    pub profile_id: String,
+    pub avatar_id: String,
+    pub mime_type: String,
+    pub aead: String,
+    pub nonce_b64: String,
+    pub ciphertext_b64: String,
+}
+
+pub fn validate_avatar_id(avatar_id: &str) -> Result<(), String> {
+    let Some(hex_part) = avatar_id.strip_prefix("av_") else {
+        return Err("Invalid encrypted avatar identifier format".to_string());
+    };
+    if hex_part.len() != 16 || !hex_part.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f')) {
+        return Err("Invalid encrypted avatar identifier hex".to_string());
+    }
+    Ok(())
+}
+
+pub fn generate_avatar_id() -> Result<String, String> {
+    let mut raw = [0u8; 8];
+    getrandom::fill(&mut raw).map_err(|e| format!("CSPRNG avatar ID generation failed: {e}"))?;
+    let mut id = String::with_capacity(19);
+    id.push_str("av_");
+    for byte in raw {
+        use std::fmt::Write;
+        let _ = write!(&mut id, "{byte:02x}");
+    }
+    Ok(id)
+}
+
+/// Validates avatar payload size (<= 5 MiB) and image magic header bytes strictly.
+pub fn validate_image_payload(mime_type: &str, bytes: &[u8]) -> Result<&'static str, String> {
+    if bytes.is_empty() || bytes.len() > MAX_AVATAR_BYTES {
+        return Err("Profile photo must be between 1 byte and 5 MiB.".to_string());
+    }
+
+    let normalized = mime_type.trim().to_ascii_lowercase();
+    let is_jpeg = bytes.len() >= 3 && bytes[0..3] == [0xFF, 0xD8, 0xFF];
+    let is_png = bytes.len() >= 8 && bytes[0..8] == [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
+    let is_webp = bytes.len() >= 12 && &bytes[0..4] == b"RIFF" && &bytes[8..12] == b"WEBP";
+
+    match normalized.as_str() {
+        "image/jpeg" | "image/jpg" if is_jpeg => Ok("image/jpeg"),
+        "image/png" if is_png => Ok("image/png"),
+        "image/webp" if is_webp => Ok("image/webp"),
+        _ => {
+            if is_jpeg {
+                Ok("image/jpeg")
+            } else if is_png {
+                Ok("image/png")
+            } else if is_webp {
+                Ok("image/webp")
+            } else {
+                Err("Invalid image format. Allowed formats are JPG, PNG, and WebP.".to_string())
+            }
+        }
+    }
+}
+
+fn build_avatar_aad(
+    version: u32,
+    profile_id: &str,
+    avatar_id: &str,
+    mime_type: &str,
+) -> Result<Vec<u8>, String> {
+    serde_json::to_vec(&(version, profile_id, avatar_id, mime_type))
+        .map_err(|e| format!("Failed serializing avatar AAD: {e}"))
+}
+
+pub fn encrypt_avatar_blob(
+    dek: &[u8; KEY_LEN],
+    profile_id: &str,
+    avatar_id: &str,
+    mime_type: &str,
+    plaintext: &[u8],
+) -> Result<EncryptedAvatarBlob, String> {
+    validate_profile_id(profile_id)?;
+    validate_avatar_id(avatar_id)?;
+    let verified_mime = validate_image_payload(mime_type, plaintext)?;
+
+    let k_files = derive_k_files(dek)?;
+    let nonce_bytes = random_bytes::<NONCE_LEN>()?;
+    let aad = build_avatar_aad(AVATAR_BLOB_VERSION, profile_id, avatar_id, verified_mime)?;
+    let cipher = XChaCha20Poly1305::new_from_slice(&*k_files)
+        .map_err(|e| format!("Failed initializing avatar cipher: {e}"))?;
+    let ciphertext = cipher
+        .encrypt(
+            XNonce::from_slice(&*nonce_bytes),
+            Payload {
+                msg: plaintext,
+                aad: &aad,
+            },
+        )
+        .map_err(|e| format!("Failed encrypting avatar image: {e}"))?;
+
+    Ok(EncryptedAvatarBlob {
+        version: AVATAR_BLOB_VERSION,
+        profile_id: profile_id.to_string(),
+        avatar_id: avatar_id.to_string(),
+        mime_type: verified_mime.to_string(),
+        aead: AEAD_ALGORITHM_NAME.to_string(),
+        nonce_b64: BASE64.encode(nonce_bytes),
+        ciphertext_b64: BASE64.encode(ciphertext),
+    })
+}
+
+pub fn decrypt_avatar_blob(
+    dek: &[u8; KEY_LEN],
+    expected_profile_id: &str,
+    expected_avatar_id: &str,
+    blob: &EncryptedAvatarBlob,
+) -> Result<(String, Vec<u8>), String> {
+    validate_profile_id(expected_profile_id)?;
+    validate_avatar_id(expected_avatar_id)?;
+    if blob.version != AVATAR_BLOB_VERSION {
+        return Err("Unsupported encrypted avatar version".to_string());
+    }
+    if blob.profile_id != expected_profile_id {
+        return Err("Profile swap detected: avatar belongs to another profile".to_string());
+    }
+    if blob.avatar_id != expected_avatar_id {
+        return Err("Avatar mismatch detected".to_string());
+    }
+    if blob.aead != AEAD_ALGORITHM_NAME {
+        return Err("Unsupported avatar AEAD algorithm".to_string());
+    }
+
+    let nonce_vec = Zeroizing::new(
+        BASE64
+            .decode(&blob.nonce_b64)
+            .map_err(|_| "Corrupted avatar nonce_b64".to_string())?,
+    );
+    if nonce_vec.len() != NONCE_LEN {
+        return Err("Invalid avatar nonce length".to_string());
+    }
+    let ciphertext = BASE64
+        .decode(&blob.ciphertext_b64)
+        .map_err(|_| "Corrupted avatar ciphertext_b64".to_string())?;
+
+    let k_files = derive_k_files(dek)?;
+    let aad = build_avatar_aad(
+        blob.version,
+        &blob.profile_id,
+        &blob.avatar_id,
+        &blob.mime_type,
+    )?;
+    let cipher = XChaCha20Poly1305::new_from_slice(&*k_files)
+        .map_err(|e| format!("Failed initializing avatar cipher: {e}"))?;
+    let plaintext = cipher
+        .decrypt(
+            XNonce::from_slice(&nonce_vec),
+            Payload {
+                msg: &ciphertext,
+                aad: &aad,
+            },
+        )
+        .map_err(|_| "Avatar decryption failed (corrupted or cross-profile file)".to_string())?;
+
+    Ok((blob.mime_type.clone(), plaintext))
+}
+
+fn write_private_atomic_bytes(dest_path: &Path, payload: &[u8]) -> Result<(), String> {
+    let parent = dest_path
         .parent()
-        .ok_or_else(|| "vault.meta.json path missing parent directory".to_string())?;
-    let tmp_path = parent.join("vault.meta.json.tmp");
+        .ok_or_else(|| "Target path missing parent directory".to_string())?;
+    fs::create_dir_all(parent).map_err(|e| format!("Failed creating parent directory: {e}"))?;
+    let file_name = dest_path
+        .file_name()
+        .and_then(|n| n.to_str())
+        .ok_or_else(|| "Target path missing filename".to_string())?;
+    let tmp_path = parent.join(format!("{file_name}.tmp"));
 
     let mut open_opts = OpenOptions::new();
     open_opts.write(true).create(true).truncate(true);
@@ -448,11 +617,11 @@ pub fn write_vault_metadata_atomic(meta_path: &Path, meta: &VaultMetadata) -> Re
     {
         let mut file = open_opts
             .open(&tmp_path)
-            .map_err(|e| format!("Failed opening temp metadata file: {e}"))?;
-        file.write_all(&serialized)
-            .map_err(|e| format!("Failed writing temp metadata file: {e}"))?;
+            .map_err(|e| format!("Failed opening temp file: {e}"))?;
+        file.write_all(payload)
+            .map_err(|e| format!("Failed writing temp file: {e}"))?;
         file.sync_all()
-            .map_err(|e| format!("Failed fsyncing temp metadata file: {e}"))?;
+            .map_err(|e| format!("Failed fsyncing temp file: {e}"))?;
     }
 
     #[cfg(unix)]
@@ -461,8 +630,8 @@ pub fn write_vault_metadata_atomic(meta_path: &Path, meta: &VaultMetadata) -> Re
         let _ = fs::set_permissions(&tmp_path, fs::Permissions::from_mode(0o600));
     }
 
-    fs::rename(&tmp_path, meta_path)
-        .map_err(|e| format!("Failed atomically replacing vault.meta.json: {e}"))?;
+    fs::rename(&tmp_path, dest_path)
+        .map_err(|e| format!("Failed atomically replacing target file: {e}"))?;
 
     #[cfg(unix)]
     {
@@ -472,6 +641,23 @@ pub fn write_vault_metadata_atomic(meta_path: &Path, meta: &VaultMetadata) -> Re
     }
 
     Ok(())
+}
+
+pub fn write_vault_metadata_atomic(meta_path: &Path, meta: &VaultMetadata) -> Result<(), String> {
+    let serialized = serde_json::to_vec_pretty(meta)
+        .map_err(|e| format!("Failed serializing vault.meta.json: {e}"))?;
+    write_private_atomic_bytes(meta_path, &serialized)
+}
+
+pub fn write_avatar_atomic(avatar_path: &Path, blob: &EncryptedAvatarBlob) -> Result<(), String> {
+    let serialized = serde_json::to_vec(blob)
+        .map_err(|e| format!("Failed serializing encrypted avatar: {e}"))?;
+    write_private_atomic_bytes(avatar_path, &serialized)
+}
+
+pub fn read_avatar_blob(avatar_path: &Path) -> Result<EncryptedAvatarBlob, String> {
+    let raw = fs::read(avatar_path).map_err(|e| format!("Failed reading encrypted avatar: {e}"))?;
+    serde_json::from_slice(&raw).map_err(|_| "Corrupted encrypted avatar file".to_string())
 }
 
 pub fn read_vault_metadata(meta_path: &Path) -> Result<VaultMetadata, String> {

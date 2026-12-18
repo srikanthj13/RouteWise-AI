@@ -1,16 +1,17 @@
 {
   "name": "routewise-ai-frontend",
   "private": true,
-  "version": "1.0.0",
+  "version": "0.1.0",
   "license": "Apache-2.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview",
+    "dev": "vite --config vite.config.desktop.js",
+    "build": "vite build --config vite.config.desktop.js",
+    "preview": "vite preview --config vite.config.desktop.js",
     "dev:desktop": "vite --config vite.config.desktop.js",
     "build:desktop": "vite build --config vite.config.desktop.js",
     "preview:desktop": "vite preview --config vite.config.desktop.js",
+    "stage:resources": "node ./scripts/stage-resources.mjs",
     "tauri": "node ./scripts/run-tauri.mjs"
   },
   "dependencies": {

@@ -1,149 +1,125 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import {
-  deleteAccountApi,
+  avatarPayloadToObjectUrl,
+  deleteActiveProfileApi,
   deleteSavedTripApi,
-  getMeApi,
+  getActiveProfileApi,
+  getProfileAvatarApi,
   getSavedTripsApi,
-  logoutApi,
-  resendOtpApi,
+  lockActiveProfile,
   saveTripApi,
-  sendOtpApi,
-  updateProfileApi,
-  uploadProfilePhotoApi,
-  verifyOtpApi,
-} from "../api/auth";
+  updateActiveProfileApi,
+  uploadProfileAvatarFile,
+} from "../platform/backendBridge";
 
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(() => {
-    try {
-      const cached = localStorage.getItem("routewise_user");
-      return cached ? JSON.parse(cached) : null;
-    } catch {
-      return null;
-    }
-  });
-  const [token, setToken] = useState(() => localStorage.getItem("routewise_token") || null);
+  const [user, setUser] = useState(null);
+  const [avatarUrl, setAvatarUrl] = useState(null);
   const [loading, setLoading] = useState(true);
   const [savedTrips, setSavedTrips] = useState([]);
+  const avatarObjectUrlRef = useRef(null);
 
-  // Validate existing session on application boot
+  function replaceAvatarObjectUrl(nextUrl) {
+    if (avatarObjectUrlRef.current && avatarObjectUrlRef.current.startsWith("blob:")) {
+      URL.revokeObjectURL(avatarObjectUrlRef.current);
+    }
+    avatarObjectUrlRef.current = nextUrl;
+    setAvatarUrl(nextUrl);
+  }
+
   useEffect(() => {
-    async function initSession() {
-      const storedToken = localStorage.getItem("routewise_token");
-      if (!storedToken) {
-        setLoading(false);
-        setSavedTrips([]);
-        return;
-      }
+    let cancelled = false;
 
+    async function loadActiveVaultState() {
       try {
-        const currentUser = await getMeApi();
-        setUser(currentUser);
-        localStorage.setItem("routewise_user", JSON.stringify(currentUser));
-        // Immediately fetch saved trips belonging strictly to this authenticated user
-        const tripsRes = await getSavedTripsApi();
-        setSavedTrips(tripsRes.trips || []);
+        const [profile, avatarPayload, tripsRes] = await Promise.all([
+          getActiveProfileApi(),
+          getProfileAvatarApi().catch(() => null),
+          getSavedTripsApi().catch(() => ({ trips: [] })),
+        ]);
+        if (cancelled) return;
+        setUser(profile);
+        setSavedTrips(tripsRes?.trips || []);
+        replaceAvatarObjectUrl(avatarPayloadToObjectUrl(avatarPayload));
       } catch (err) {
-        console.warn("Session expired or invalid, signing out:", err.message);
-        localStorage.removeItem("routewise_token");
-        localStorage.removeItem("routewise_user");
-        localStorage.removeItem("routewise_guest_saved_trips");
-        setUser(null);
-        setToken(null);
-        setSavedTrips([]);
+        if (!cancelled) {
+          console.warn("Could not hydrate local profile vault state:", err.message);
+          setUser(null);
+          setSavedTrips([]);
+          replaceAvatarObjectUrl(null);
+        }
       } finally {
-        setLoading(false);
+        if (!cancelled) {
+          setLoading(false);
+        }
       }
     }
 
-    initSession();
+    loadActiveVaultState();
+
+    return () => {
+      cancelled = true;
+      replaceAvatarObjectUrl(null);
+    };
   }, []);
 
-  async function requestOtp(email) {
-    return await sendOtpApi(email);
-  }
-
-  async function resendOtp(email) {
-    return await resendOtpApi(email);
-  }
-
-  async function loginWithOtp(email, otp) {
-    const res = await verifyOtpApi(email, otp);
-    if (res.access_token && res.user) {
-      localStorage.setItem("routewise_token", res.access_token);
-      localStorage.setItem("routewise_user", JSON.stringify(res.user));
-      setToken(res.access_token);
-      setUser(res.user);
-
-      // Immediately fetch authenticated user's journeys from MongoDB
-      try {
-        const tripsRes = await getSavedTripsApi();
-        setSavedTrips(tripsRes.trips || []);
-      } catch (err) {
-        console.warn("Could not fetch trips immediately after login:", err);
-      }
-    }
-    return res;
-  }
-
-  async function logout() {
+  const refreshProfile = async () => {
+    setLoading(true);
     try {
-      if (token) {
-        await logoutApi();
-      }
+      const [profile, avatarPayload, tripsRes] = await Promise.all([
+        getActiveProfileApi(),
+        getProfileAvatarApi().catch(() => null),
+        getSavedTripsApi().catch(() => ({ trips: [] })),
+      ]);
+      setUser(profile);
+      setSavedTrips(tripsRes?.trips || []);
+      replaceAvatarObjectUrl(avatarPayloadToObjectUrl(avatarPayload));
     } catch (err) {
-      console.warn("Logout API warning:", err.message);
-    } finally {
-      localStorage.removeItem("routewise_token");
-      localStorage.removeItem("routewise_user");
-      localStorage.removeItem("routewise_guest_saved_trips");
+      console.warn("Could not hydrate local profile vault state:", err.message);
       setUser(null);
-      setToken(null);
       setSavedTrips([]);
+      replaceAvatarObjectUrl(null);
+    } finally {
+      setLoading(false);
     }
-  }
+  };
 
   async function updateProfile(profileData) {
-    const updated = await updateProfileApi(profileData);
+    const updated = await updateActiveProfileApi(profileData);
     setUser(updated);
-    localStorage.setItem("routewise_user", JSON.stringify(updated));
     return updated;
   }
 
   async function uploadProfilePhoto(file) {
-    const res = await uploadProfilePhotoApi(file);
-    if (res.user) {
-      setUser(res.user);
-      localStorage.setItem("routewise_user", JSON.stringify(res.user));
-      return res.user;
+    const payload = await uploadProfileAvatarFile(file);
+    const objectUrl = avatarPayloadToObjectUrl(payload);
+    replaceAvatarObjectUrl(objectUrl);
+    setUser((prev) => (prev ? { ...prev, avatar_id: payload.avatar_id } : prev));
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new CustomEvent("routewise:avatar-updated", { detail: payload }));
     }
-    return res;
+    return objectUrl;
   }
 
-  async function deleteAccount() {
-    try {
-      await deleteAccountApi();
-    } finally {
-      localStorage.removeItem("routewise_token");
-      localStorage.removeItem("routewise_user");
-      localStorage.removeItem("routewise_guest_saved_trips");
-      setUser(null);
-      setToken(null);
-      setSavedTrips([]);
-    }
-    return { success: true };
+  async function deleteProfile(confirmationText) {
+    const status = await deleteActiveProfileApi(confirmationText);
+    replaceAvatarObjectUrl(null);
+    setSavedTrips([]);
+    setUser(null);
+    return status;
+  }
+
+  async function lockProfile() {
+    replaceAvatarObjectUrl(null);
+    return lockActiveProfile();
   }
 
   async function fetchSavedTrips() {
-    if (!token) {
-      setSavedTrips([]);
-      return [];
-    }
     try {
       const res = await getSavedTripsApi();
-      const list = res.trips || [];
+      const list = res?.trips || [];
       setSavedTrips(list);
       return list;
     } catch (err) {
@@ -153,63 +129,35 @@ export function AuthProvider({ children }) {
   }
 
   async function saveTrip(tripData) {
-    if (!token) {
-      throw new Error("Please sign in to save journeys to your RouteWise AI account.");
+    const res = await saveTripApi(tripData);
+    if (res?.trip) {
+      setSavedTrips((prev) => {
+        const filtered = prev.filter((t) => t.id !== res.trip.id);
+        return [res.trip, ...filtered];
+      });
+      return res.trip;
     }
-
-    try {
-      const res = await saveTripApi(tripData);
-      if (res.trip) {
-        // Prevent duplicate entry in UI state
-        setSavedTrips((prev) => {
-          const filtered = prev.filter((t) => t.id !== res.trip.id);
-          return [res.trip, ...filtered];
-        });
-        return res.trip;
-      }
-    } catch (err) {
-      console.error("Save trip error:", err);
-      throw err;
-    }
+    return null;
   }
 
   async function deleteSavedTrip(tripId) {
-    if (!token) return;
-
-    try {
-      await deleteSavedTripApi(tripId);
-      setSavedTrips((prev) => prev.filter((t) => t.id !== tripId));
-    } catch (err) {
-      console.error("Delete trip error:", err);
-      throw err;
-    }
+    await deleteSavedTripApi(tripId);
+    setSavedTrips((prev) => prev.filter((t) => t.id !== tripId));
   }
-
-  // Load saved trips whenever token changes
-  useEffect(() => {
-    if (token) {
-      fetchSavedTrips();
-    } else {
-      setSavedTrips([]);
-    }
-  }, [token]);
 
   const value = {
     user,
-    token,
-    isAuthenticated: Boolean(user && token),
+    avatarUrl,
     loading,
     savedTrips,
+    refreshProfile,
     fetchSavedTrips,
     saveTrip,
     deleteSavedTrip,
-    requestOtp,
-    resendOtp,
-    loginWithOtp,
-    logout,
     updateProfile,
     uploadProfilePhoto,
-    deleteAccount,
+    deleteProfile,
+    lockProfile,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

@@ -34,8 +34,8 @@ const teamMembers = [
     image: "https://res.cloudinary.com/ruirbbbj/image/upload/f_auto,q_auto/v1793556401/J._Srikanth.png",
     focus: [
       "Multi-criteria mathematical Pareto scoring algorithms",
-      "Passwordless email OTP authentication & token handling",
-      "MongoDB database modeling with resilient in-memory local fallback",
+      "Encrypted local profile vault & Argon2id key custody",
+      "Per-profile SQLCipher database isolation & local persistence",
     ],
     initials: "JS",
     gradient: "from-emerald-500 to-teal-500",
@@ -172,7 +172,7 @@ function TeamPage() {
               </h3>
               <ul className="text-xs space-y-1.5" style={{ color: "var(--muted)" }}>
                 <li>&bull; ISO/IEC 25010 (Software Quality)</li>
-                <li>&bull; RFC 7519 (JWT Architecture)</li>
+                <li>&bull; Argon2id / SQLCipher 4 (Local Vault Security)</li>
                 <li>&bull; ISO 14064 (GHG Carbon Accounting)</li>
                 <li>&bull; W3C WCAG 2.1 AA (Accessibility)</li>
               </ul>

@@ -25,12 +25,12 @@ hiddenimports = [
     "sqlcipher3.dbapi2",
     "uvicorn.logging",
     "uvicorn.loops.auto",
+    "uvicorn.loops.asyncio",
     "uvicorn.protocols.http.auto",
     "uvicorn.protocols.http.h11_impl",
     "uvicorn.lifespan.on",
     "pydantic_core",
     "httpx",
-    "python_multipart",
 ]
 
 excludes = [
@@ -39,6 +39,7 @@ excludes = [
     "dnspython",
     "pytest",
     "_pytest",
+    "pygments",
     "tkinter",
     "test",
     "tests",

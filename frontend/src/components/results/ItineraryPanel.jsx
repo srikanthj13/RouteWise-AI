@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
 
 import Button from "../common/Button";
 import Loader from "../common/Loader";
@@ -13,7 +12,7 @@ function ItineraryPanel({ route, source, destination, initialProfile, initialNot
   const [checkedItems, setCheckedItems] = useState({});
   const [copied, setCopied] = useState(false);
   const [savePlanStatus, setSavePlanStatus] = useState(null);
-  const { saveTrip, isAuthenticated } = useAuth();
+  const { saveTrip } = useAuth();
 
   async function handleGenerate() {
     await onGenerate({
@@ -63,12 +62,6 @@ function ItineraryPanel({ route, source, destination, initialProfile, initialNot
 
   async function handleSaveFullPlan() {
     if (!itinerary) return;
-
-    if (!isAuthenticated) {
-      setSavePlanStatus("unauth");
-      setTimeout(() => setSavePlanStatus(null), 3500);
-      return;
-    }
 
     try {
       await saveTrip({
@@ -215,35 +208,25 @@ function ItineraryPanel({ route, source, destination, initialProfile, initialNot
                 <span>🖨️ Print / PDF</span>
               </button>
 
-              {savePlanStatus === "unauth" ? (
-                <Link
-                  to="/account"
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-neutral-950 bg-neutral-950 px-3 py-1.5 text-xs font-bold text-white transition hover:opacity-90 dark:border-white dark:bg-white dark:text-neutral-950 cursor-pointer"
-                  title="Sign in to save this trip"
-                >
-                  <span>Sign in to save this trip</span>
-                </Link>
-              ) : (
-                <button
-                  type="button"
-                  onClick={handleSaveFullPlan}
-                  className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
-                    savePlanStatus === "saved"
-                      ? "border-neutral-900 bg-neutral-900 text-white dark:border-white dark:bg-white dark:text-neutral-950"
-                      : savePlanStatus === "error"
-                      ? "border-rose-300 bg-rose-50 text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300"
-                      : "border-neutral-950 bg-neutral-950 text-white hover:bg-neutral-800 dark:border-white dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200"
-                  }`}
-                >
-                  <span>
-                    {savePlanStatus === "saved"
-                      ? "✓ Saved"
-                      : savePlanStatus === "error"
-                      ? "Could not save. Please try again."
-                      : "Save Plan"}
-                  </span>
-                </button>
-              )}
+              <button
+                type="button"
+                onClick={handleSaveFullPlan}
+                className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
+                  savePlanStatus === "saved"
+                    ? "border-neutral-900 bg-neutral-900 text-white dark:border-white dark:bg-white dark:text-neutral-950"
+                    : savePlanStatus === "error"
+                    ? "border-rose-300 bg-rose-50 text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300"
+                    : "border-neutral-950 bg-neutral-950 text-white hover:bg-neutral-800 dark:border-white dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200"
+                }`}
+              >
+                <span>
+                  {savePlanStatus === "saved"
+                    ? "✓ Saved"
+                    : savePlanStatus === "error"
+                    ? "Could not save. Please try again."
+                    : "Save Plan"}
+                </span>
+              </button>
             </div>
           </div>
 

@@ -1,6 +1,5 @@
-# RouteWise AI — Desktop Sidecar Runtime Dependencies (Phase 4A)
-# Exact versions verified in backend/.venv (Python 3.11.15).
-# Excludes MongoDB/Web/test packages (motor, pymongo, dnspython, pytest).
+# RouteWise AI — Desktop Sidecar Runtime Dependencies
+# Excludes MongoDB/Brevo/Web/test packages (motor, pymongo, dnspython, pytest).
 # Argon2id KDF and XChaCha20-Poly1305 key wrapping stay strictly inside Rust;
 # Python uses sqlcipher3==0.6.5 solely with derived 256-bit K_db subkeys.
 
@@ -17,7 +16,6 @@ pydantic==2.11.7
 pydantic-settings==2.10.1
 pydantic_core==2.33.2
 python-dotenv==1.1.1
-python-multipart==0.0.33
 sqlcipher3==0.6.5
 starlette==0.47.3
 typing-extensions==4.16.0

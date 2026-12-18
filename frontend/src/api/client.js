@@ -1,31 +1,15 @@
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:8000/api/v1";
+import { invokeSidecarApi } from "../platform/backendBridge";
 
 async function request(path, options = {}) {
-  const token = localStorage.getItem("routewise_token");
-  const authHeaders = token ? { Authorization: `Bearer ${token}` } : {};
-
-  const isFormData = typeof FormData !== "undefined" && options.body instanceof FormData;
-  const defaultHeaders = isFormData
-    ? { ...authHeaders }
-    : { "Content-Type": "application/json", ...authHeaders };
-
-  const response = await fetch(`${API_BASE_URL}${path}`, {
-    ...options,
-    headers: {
-      ...defaultHeaders,
-      ...(options.headers || {}),
-    },
-  });
-
-  if (!response.ok) {
-    const error = await response.json().catch(() => ({}));
-    const err = new Error(error.detail || "Request failed");
-    err.status = response.status;
-    throw err;
+  const method = (options.method || "GET").toUpperCase();
+  const normalizedPath = path.startsWith("/api/v1") ? path : `/api/v1${path}`;
+  let parsedBody = null;
+  if (typeof options.body === "string" && options.body.trim()) {
+    parsedBody = JSON.parse(options.body);
+  } else if (options.body && typeof options.body === "object") {
+    parsedBody = options.body;
   }
-
-  return response.json();
+  return invokeSidecarApi(method, normalizedPath, parsedBody);
 }
 
 export default request;
-export { API_BASE_URL };

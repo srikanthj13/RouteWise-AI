@@ -1,4 +1,4 @@
-import { Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes } from "react-router-dom";
 
 import Footer from "./components/layout/Footer";
 import Navbar from "./components/layout/Navbar";
@@ -13,9 +13,7 @@ import BookingPage from "./pages/BookingPage";
 import SavedTripsPage from "./pages/SavedTripsPage";
 import AboutPage from "./pages/AboutPage";
 import PrivacyPolicyPage from "./pages/PrivacyPolicyPage";
-import TeamPage from "./pages/TeamPage";
 import AccountPage from "./pages/AccountPage";
-import LoginPage from "./pages/LoginPage";
 import ResultsPage from "./pages/ResultsPage";
 
 function AppContent() {
@@ -61,10 +59,10 @@ function AppContent() {
           <Route path="/about" element={<AboutPage />} />
           <Route path="/privacy" element={<PrivacyPolicyPage />} />
           <Route path="/team" element={<AboutPage />} />
-          <Route path="/account" element={<AccountPage />} />
+          <Route path="/profile" element={<AccountPage />} />
+          <Route path="/account" element={<Navigate to="/profile" replace />} />
 
           {/* Preserved Functionality Routes */}
-          <Route path="/login" element={<LoginPage />} />
           <Route path="/results" element={<ResultsPage />} />
           {/* Catch-all redirect to Home */}
           <Route path="*" element={<HomePage />} />

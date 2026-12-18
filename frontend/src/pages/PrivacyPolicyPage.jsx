@@ -49,7 +49,7 @@ function PrivacyPolicyPage() {
               <strong className="text-foreground">Transit Query Parameters:</strong> Origin city, destination city, target journey date, and routing strategy preference (Balanced, Affordable, or Fast).
             </li>
             <li>
-              <strong className="text-foreground">Account and Authentication Data:</strong> Email address provided during passwordless sign-in; optional profile display name.
+              <strong className="text-foreground">Local Profile Data:</strong> Profile display name, password-derived vault keys (processed locally in memory, never stored in plaintext), and optional encrypted profile photos stored exclusively on your device.
             </li>
             <li>
               <strong className="text-foreground">Itinerary Customization Inputs:</strong> Selected travel duration in days, travel mood presets, and optional traveler notes used to shape custom daily schedules.
@@ -84,20 +84,20 @@ function PrivacyPolicyPage() {
         {/* ── Section 4 ── */}
         <section className="space-y-3 border-b border-sidebar-border/60 pb-8">
           <h3 className="text-lg sm:text-xl font-bold tracking-tight text-foreground">
-            4. Passwordless Authentication and Session Security
+            4. Local Profile Security and Encryption
           </h3>
           <p className="text-sm sm:text-base leading-relaxed text-muted-foreground font-medium">
-            RouteWise AI employs a passwordless authentication model designed to minimize credential risks:
+            RouteWise AI Desktop operates completely offline for user identity, requiring no email address, OTP verification, or external account server:
           </p>
           <ul className="list-disc pl-5 space-y-2 text-sm sm:text-base text-muted-foreground font-medium">
             <li>
-              <strong className="text-foreground">Email One-Time Passcodes:</strong> A temporary 6-digit numeric passcode is dispatched via email, expiring after 10 minutes and invalidated immediately upon verification.
+              <strong className="text-foreground">Argon2id Key Derivation:</strong> Each local profile derives its encryption keys from your password using Argon2id and authenticated XChaCha20-Poly1305 key wrapping.
             </li>
             <li>
-              <strong className="text-foreground">Zero Stored Passwords:</strong> We do not prompt for, collect, or store account passwords or password hashes in our database.
+              <strong className="text-foreground">No Plaintext Passwords:</strong> Your password is never stored on disk and is zeroized from memory as soon as key unwrapping completes or when your profile is locked.
             </li>
             <li>
-              <strong className="text-foreground">Session Security:</strong> Verified sessions issue a digitally signed JSON Web Token (JWT) conforming to RFC 7519, stored client-side under <code className="font-mono text-xs text-foreground bg-secondary px-1 py-0.5 rounded">routewise_token</code> to authorize API requests.
+              <strong className="text-foreground">Per-Profile Isolation:</strong> Each profile uses a dedicated encrypted SQLCipher 4 database and separate encrypted avatar storage, keeping multiple profiles strictly isolated on the same device.
             </li>
           </ul>
         </section>
@@ -108,7 +108,7 @@ function PrivacyPolicyPage() {
             5. Engine Operations and Non-Monetization
           </h3>
           <p className="text-sm sm:text-base leading-relaxed text-muted-foreground font-medium">
-            Corridor search queries are processed statelessly in backend memory. Route options and trade-off calculations do not track individual cross-site web browsing history. High-volume corridor results may be cached temporarily in the database to optimize response times for subsequent user queries.
+            Corridor search queries are evaluated locally inside the desktop travel intelligence engine. Route searches and trade-off calculations do not report your travel queries to external analytics or tracking servers, and profile route caches remain encrypted inside your active profile&apos;s vault.
           </p>
           <p className="text-sm sm:text-base leading-relaxed text-muted-foreground font-medium">
             RouteWise AI maintains a strict non-monetization policy regarding personal data: search queries, travel corridors, budget models, and itinerary parameters are never sold, rented, or licensed to commercial advertising networks, data brokers, or marketing profiling systems.
@@ -121,17 +121,17 @@ function PrivacyPolicyPage() {
             6. Saved Journeys and Storage Architecture
           </h3>
           <p className="text-sm sm:text-base leading-relaxed text-muted-foreground font-medium">
-            RouteWise AI implements a dual-tier storage architecture for bookmarked journeys and itineraries:
+            RouteWise AI stores all user-specific travel records directly on your device within a two-tier local architecture:
           </p>
           <ul className="list-disc pl-5 space-y-2 text-sm sm:text-base text-muted-foreground font-medium">
             <li>
-              <strong className="text-foreground">Guest Users:</strong> Saved trips are stored strictly in client-side local storage (<code className="font-mono text-xs text-foreground bg-secondary px-1 py-0.5 rounded">routewise_guest_saved_trips</code>). Data remains entirely on your device and is not transmitted to our servers.
+              <strong className="text-foreground">Profile Picker Registry:</strong> Minimal display metadata (profile name, initials, accent color, and unlock timestamp) is stored locally so you can choose which profile to unlock.
             </li>
             <li>
-              <strong className="text-foreground">Authenticated Users:</strong> Bookmarks are stored in our MongoDB database (with an in-memory local fallback) mapped to your account ID, enabling access across active sessions.
+              <strong className="text-foreground">Encrypted Profile Vault:</strong> Saved bookings, trips, generated itineraries, route search caches, and encrypted profile photos are stored inside each profile&apos;s isolated SQLCipher 4 database and encrypted asset folder.
             </li>
             <li>
-              <strong className="text-foreground">User Control:</strong> You can delete any saved journey at any time directly through the Saved Trips interface.
+              <strong className="text-foreground">User Control:</strong> You can delete any saved journey or remove an entire local profile directly from the desktop application.
             </li>
           </ul>
         </section>
@@ -177,16 +177,16 @@ function PrivacyPolicyPage() {
           </p>
           <ul className="list-disc pl-5 space-y-2 text-sm sm:text-base text-muted-foreground font-medium">
             <li>
-              <strong className="text-foreground">Encryption in Transit:</strong> Client-server communications utilize Transport Layer Security (TLS/HTTPS).
+              <strong className="text-foreground">Local Loopback Isolation:</strong> Communication between the desktop interface and the local Python routing sidecar is mediated solely by the Rust Tauri shell using ephemeral per-launch authentication tokens.
             </li>
             <li>
-              <strong className="text-foreground">Input Validation:</strong> API requests are validated via strict Pydantic schemas to prevent injection vulnerabilities.
+              <strong className="text-foreground">Input Validation:</strong> Requests are validated via strict Pydantic schemas and Rust path/route allowlists.
             </li>
             <li>
-              <strong className="text-foreground">Token Expiry:</strong> Authentication tokens remain valid for up to 30 days. Signing out immediately clears client tokens.
+              <strong className="text-foreground">Session Locking:</strong> Locking your profile or closing the application immediately zeroizes active encryption keys and closes the encrypted SQLCipher database.
             </li>
             <li>
-              <strong className="text-foreground">Database Records:</strong> User data is retained while the account remains active and is purged upon account deletion.
+              <strong className="text-foreground">Vault Retention:</strong> Profile data remains encrypted on your device until you remove saved trips or permanently delete the profile.
             </li>
           </ul>
         </section>
@@ -201,13 +201,13 @@ function PrivacyPolicyPage() {
           </p>
           <ul className="list-disc pl-5 space-y-2 text-sm sm:text-base text-muted-foreground font-medium">
             <li>
-              <strong className="text-foreground">Record Deletion:</strong> Removing a saved trip deletes it immediately from the database or local browser storage.
+              <strong className="text-foreground">Record Deletion:</strong> Removing a saved trip deletes it immediately from your active profile&apos;s encrypted vault.
             </li>
             <li>
-              <strong className="text-foreground">Session Termination:</strong> Signing out from the Account menu purges the session token and cached profile from your browser.
+              <strong className="text-foreground">Profile Locking:</strong> Locking or switching profiles purges unlocked decryption keys from memory and secures the vault until your password is entered again.
             </li>
             <li>
-              <strong className="text-foreground">Local Storage Reset:</strong> Clearing browser site data permanently resets all local bookmarks and preferences.
+              <strong className="text-foreground">Permanent Profile Erasure:</strong> Deleting a local profile permanently erases its encrypted database, profile photos, saved trips, and local metadata without impacting other profiles.
             </li>
             <li>
               <strong className="text-foreground">Children&apos;s Privacy:</strong> The platform is not intended for use by unsupervised minors under 13 years of age. We do not knowingly collect personal information from children.

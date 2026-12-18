@@ -6,10 +6,22 @@ use crate::sidecar::SidecarManager;
 
 const PERMITTED_ROUTES: &[(&str, &str)] = &[
     ("GET", "/health"),
+    ("GET", "/api/v1/desktop/profiles"),
+    ("GET", "/api/v1/desktop/profile"),
+    ("PATCH", "/api/v1/desktop/profile"),
+    ("GET", "/api/v1/desktop/saved-trips"),
+    ("POST", "/api/v1/desktop/saved-trips"),
     ("POST", "/api/v1/routes/search"),
     ("POST", "/api/v1/recommendation"),
     ("POST", "/api/v1/itinerary/generate"),
 ];
+
+fn is_valid_saved_trip_id(id: &str) -> bool {
+    (4..=64).contains(&id.len())
+        && id
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')
+}
 
 #[derive(Debug, Deserialize)]
 pub struct SidecarHttpRequest {
@@ -49,19 +61,26 @@ pub fn validate_sidecar_route(method: &str, path: &str) -> Result<(&'static str,
         }
     }
 
+    if normalized_method == "DELETE" {
+        if let Some(trip_id) = trimmed_path.strip_prefix("/api/v1/desktop/saved-trips/") {
+            if is_valid_saved_trip_id(trip_id) {
+                return Ok(("DELETE", trimmed_path.to_string()));
+            }
+        }
+    }
+
     Err(format!(
         "Permitted route violation: {} {} is not allowlisted",
         normalized_method, trimmed_path
     ))
 }
 
-/// Forwards an allowlisted IPC request to the Rust-managed local sidecar without
-/// exposing the sidecar token or ephemeral localhost port to the frontend.
-pub async fn forward_sidecar_request(
+async fn send_sidecar_http(
     sidecar: &SidecarManager,
-    req: SidecarHttpRequest,
+    method: &str,
+    path: &str,
+    body: Option<Value>,
 ) -> Result<SidecarHttpResponse, String> {
-    let (method, path) = validate_sidecar_route(&req.method, &req.path)?;
     let (port, token) = sidecar.authorized_endpoint()?;
 
     let client = reqwest::Client::builder()
@@ -74,9 +93,14 @@ pub async fn forward_sidecar_request(
     let builder = match method {
         "GET" => client.get(&url),
         "POST" => {
-            let payload = req.body.unwrap_or_else(|| Value::Object(Default::default()));
+            let payload = body.unwrap_or_else(|| Value::Object(Default::default()));
             client.post(&url).json(&payload)
         }
+        "PATCH" => {
+            let payload = body.unwrap_or_else(|| Value::Object(Default::default()));
+            client.patch(&url).json(&payload)
+        }
+        "DELETE" => client.delete(&url),
         other => return Err(format!("Unsupported HTTP method: {other}")),
     };
 
@@ -92,13 +116,36 @@ pub async fn forward_sidecar_request(
         .await
         .map_err(|_| "Failed reading response from local backend sidecar".to_string())?;
 
-    let body = if text.trim().is_empty() {
+    let parsed = if text.trim().is_empty() {
         Value::Null
     } else {
         serde_json::from_str(&text).unwrap_or(Value::String(text))
     };
 
-    Ok(SidecarHttpResponse { status, body })
+    Ok(SidecarHttpResponse {
+        status,
+        body: parsed,
+    })
+}
+
+/// Forwards an allowlisted IPC request to the Rust-managed local sidecar without
+/// exposing the sidecar token or ephemeral localhost port to the frontend.
+pub async fn forward_sidecar_request(
+    sidecar: &SidecarManager,
+    req: SidecarHttpRequest,
+) -> Result<SidecarHttpResponse, String> {
+    let (method, path) = validate_sidecar_route(&req.method, &req.path)?;
+    send_sidecar_http(sidecar, method, &path, req.body).await
+}
+
+/// Internal-only helper for Rust-owned control workflows (e.g. avatar_id registration).
+pub(crate) async fn forward_internal_sidecar_request(
+    sidecar: &SidecarManager,
+    method: &str,
+    path: &str,
+    body: Option<Value>,
+) -> Result<SidecarHttpResponse, String> {
+    send_sidecar_http(sidecar, method, path, body).await
 }
 
 #[cfg(test)]

@@ -67,6 +67,13 @@ pub fn run() {
             commands::get_desktop_runtime_info,
             commands::get_backend_status,
             commands::get_vault_status,
+            commands::list_local_profiles,
+            commands::create_local_profile,
+            commands::unlock_local_profile,
+            commands::lock_active_profile,
+            commands::upload_profile_avatar,
+            commands::get_profile_avatar,
+            commands::delete_active_profile,
             commands::restart_backend,
             commands::sidecar_request,
             commands::open_trusted_external_url

@@ -3,6 +3,7 @@ import ReactDOM from "react-dom/client";
 import { HashRouter } from "react-router-dom";
 
 import App from "./App";
+import { DesktopVaultGate } from "./platform/DesktopVaultGate";
 import "./index.css";
 
 if (typeof document !== "undefined") {
@@ -12,7 +13,9 @@ if (typeof document !== "undefined") {
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
     <HashRouter>
-      <App />
+      <DesktopVaultGate>
+        <App />
+      </DesktopVaultGate>
     </HashRouter>
   </React.StrictMode>
 );

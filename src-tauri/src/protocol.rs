@@ -71,6 +71,11 @@ pub enum ControlCommand {
         #[serde(skip_serializing_if = "Option::is_none")]
         profile_id: Option<String>,
     },
+    DeleteVault {
+        v: u32,
+        req_id: String,
+        profile_id: String,
+    },
     Shutdown {
         v: u32,
         req_id: String,
@@ -141,6 +146,14 @@ impl ControlCommand {
         }
     }
 
+    pub fn delete_vault(req_id: impl Into<String>, profile_id: impl Into<String>) -> Self {
+        Self::DeleteVault {
+            v: PROTOCOL_VERSION,
+            req_id: req_id.into(),
+            profile_id: profile_id.into(),
+        }
+    }
+
     pub fn shutdown(req_id: impl Into<String>) -> Self {
         Self::Shutdown {
             v: PROTOCOL_VERSION,
@@ -154,6 +167,7 @@ impl ControlCommand {
             | Self::CreateVault { req_id, .. }
             | Self::UnlockVault { req_id, .. }
             | Self::LockVault { req_id, .. }
+            | Self::DeleteVault { req_id, .. }
             | Self::Shutdown { req_id, .. }
             | Self::RekeyVault { req_id, .. } => req_id,
         }
@@ -215,6 +229,16 @@ impl fmt::Debug for ControlCommand {
                 profile_id,
             } => f
                 .debug_struct("LockVault")
+                .field("v", v)
+                .field("req_id", req_id)
+                .field("profile_id", profile_id)
+                .finish(),
+            Self::DeleteVault {
+                v,
+                req_id,
+                profile_id,
+            } => f
+                .debug_struct("DeleteVault")
                 .field("v", v)
                 .field("req_id", req_id)
                 .field("profile_id", profile_id)

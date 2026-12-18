@@ -8,7 +8,7 @@ PROTOCOL_VERSION = 1
 MAX_CONTROL_FRAME_BYTES = 64 * 1024
 
 LIFECYCLE_COMMANDS = frozenset({"init", "shutdown"})
-VAULT_COMMANDS = frozenset({"create_vault", "unlock_vault", "lock_vault"})
+VAULT_COMMANDS = frozenset({"create_vault", "unlock_vault", "lock_vault", "delete_vault"})
 RESERVED_VAULT_COMMANDS = frozenset({"bump_epoch", "rekey_vault"})
 
 _PROFILE_ID_RE = re.compile(r"^prof_[0-9a-f]{16}$")
@@ -247,6 +247,15 @@ def validate_lock_vault_frame(frame: dict[str, Any]) -> dict[str, Any]:
     req_id = frame["req_id"]
     raw_pid = frame.get("profile_id")
     profile_id = _require_profile_id(frame, req_id) if raw_pid is not None else None
+    return {
+        "req_id": req_id,
+        "profile_id": profile_id,
+    }
+
+
+def validate_delete_vault_frame(frame: dict[str, Any]) -> dict[str, str]:
+    req_id = frame["req_id"]
+    profile_id = _require_profile_id(frame, req_id)
     return {
         "req_id": req_id,
         "profile_id": profile_id,

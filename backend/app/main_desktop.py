@@ -15,8 +15,9 @@ from typing import Any, Callable
 os.environ["ROUTEWISE_DESKTOP_MODE"] = "1"
 os.environ.setdefault("ROUTEWISE_STORAGE_BACKEND", "desktop")
 
-from fastapi import FastAPI, Request  # noqa: E402
+from fastapi import FastAPI, HTTPException, Request  # noqa: E402
 from fastapi.responses import JSONResponse  # noqa: E402
+from pydantic import BaseModel, Field  # noqa: E402
 import uvicorn  # noqa: E402
 
 from app.api.v1.endpoints import itinerary, recommendation, routes  # noqa: E402
@@ -39,6 +40,7 @@ from app.desktop_protocol import (  # noqa: E402
     parse_control_frame,
     read_bounded_line,
     validate_create_vault_frame,
+    validate_delete_vault_frame,
     validate_init_frame,
     validate_lock_vault_frame,
     validate_unlock_vault_frame,
@@ -48,6 +50,16 @@ from app.services.travel_intelligence import TRAIN_DB  # noqa: E402
 logger = logging.getLogger("routewise.desktop.sidecar")
 
 _PROTO_WRITE_LOCK = threading.Lock()
+
+
+class _UpdateProfileRequest(BaseModel):
+    display_name: str | None = Field(default=None, max_length=64)
+    first_name: str | None = Field(default=None, max_length=32)
+    last_name: str | None = Field(default=None, max_length=32)
+
+
+class _UpdateAvatarRefRequest(BaseModel):
+    avatar_id: str | None = Field(default=None, max_length=32)
 
 
 def emit_protocol_frame(stream: Any, payload: dict[str, Any]) -> None:
@@ -165,7 +177,16 @@ def create_desktop_app(
     async def vault_operation_error_handler(
         _request: Request, exc: VaultOperationError
     ) -> JSONResponse:
-        status_code = 423 if exc.code == "ERR_VAULT_LOCKED" else 500
+        status_map = {
+            "ERR_VAULT_LOCKED": 423,
+            "ERR_DUPLICATE_PROFILE_NAME": 409,
+            "ERR_INVALID_PROFILE_NAME": 400,
+            "ERR_INVALID_AVATAR_ID": 400,
+            "ERR_INVALID_TRIP_PAYLOAD": 400,
+            "ERR_INVALID_TRIP_ID": 400,
+            "ERR_VAULT_MISSING": 404,
+        }
+        status_code = status_map.get(exc.code, 500)
         return JSONResponse(status_code=status_code, content={"detail": exc.message, "code": exc.code})
 
     @desktop_app.middleware("http")
@@ -206,6 +227,54 @@ def create_desktop_app(
             "storage_ready": storage_ready,
             "trains_loaded": trains_loaded,
         }
+
+    @desktop_app.get(f"{settings.api_v1_prefix}/desktop/profiles")
+    async def desktop_list_profiles():
+        registry: SharedAppRegistry | None = getattr(desktop_app.state, "app_registry", None)
+        if registry is None:
+            return {"profiles": []}
+        return {"profiles": registry.list_profiles_sync()}
+
+    def _require_vault() -> SqlCipherVaultManager:
+        vault: SqlCipherVaultManager | None = getattr(desktop_app.state, "vault_manager", None)
+        if vault is None or not vault.is_unlocked:
+            raise VaultOperationError("ERR_VAULT_LOCKED", "Unlock a local profile first")
+        return vault
+
+    @desktop_app.get(f"{settings.api_v1_prefix}/desktop/profile")
+    async def desktop_get_active_profile():
+        return {"profile": await _require_vault().get_active_profile()}
+
+    @desktop_app.patch(f"{settings.api_v1_prefix}/desktop/profile")
+    async def desktop_update_active_profile(payload: _UpdateProfileRequest):
+        updated = await _require_vault().update_active_profile(
+            display_name=payload.display_name,
+            first_name=payload.first_name,
+            last_name=payload.last_name,
+        )
+        return {"profile": updated}
+
+    @desktop_app.post(f"{settings.api_v1_prefix}/desktop/profile/avatar-ref")
+    async def desktop_set_avatar_ref(payload: _UpdateAvatarRefRequest):
+        return await _require_vault().set_active_avatar_id(payload.avatar_id)
+
+    @desktop_app.get(f"{settings.api_v1_prefix}/desktop/saved-trips")
+    async def desktop_list_saved_trips():
+        trips = await _require_vault().list_saved_trips()
+        return {"trips": trips, "count": len(trips)}
+
+    @desktop_app.post(f"{settings.api_v1_prefix}/desktop/saved-trips")
+    async def desktop_save_trip(request: Request):
+        body = await request.json()
+        saved = await _require_vault().save_trip(body)
+        return {"trip": saved}
+
+    @desktop_app.delete(f"{settings.api_v1_prefix}/desktop/saved-trips/{{trip_id}}")
+    async def desktop_delete_saved_trip(trip_id: str):
+        deleted = await _require_vault().delete_saved_trip(trip_id)
+        if not deleted:
+            raise HTTPException(status_code=404, detail="Saved trip not found")
+        return {"deleted": True, "id": trip_id}
 
     return desktop_app
 
@@ -394,6 +463,26 @@ def _start_control_loop(
                     _emit_err(req_id, exc.code, exc.message)
                 except Exception as exc:
                     _emit_err(req_id, "ERR_LOCK_VAULT_FAILED", f"Vault lock error: {type(exc).__name__}")
+                continue
+
+            if msg_type == "delete_vault":
+                try:
+                    validated = validate_delete_vault_frame(frame)
+                    deleted_res = vault_manager.delete_profile_vault_sync(validated["profile_id"])
+                    emit_protocol_frame(
+                        proto_stream,
+                        {
+                            "v": PROTOCOL_VERSION,
+                            "req_id": req_id,
+                            "type": "ack",
+                            "op": "delete_vault",
+                            "profile_id": deleted_res["profile_id"],
+                        },
+                    )
+                except (ProtocolError, VaultOperationError) as exc:
+                    _emit_err(req_id, exc.code, exc.message)
+                except Exception as exc:
+                    _emit_err(req_id, "ERR_DELETE_VAULT_FAILED", f"Vault deletion error: {type(exc).__name__}")
                 continue
 
             if msg_type == "shutdown":

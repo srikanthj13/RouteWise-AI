@@ -8,7 +8,7 @@ const navigationItems = [
   { label: "Saved Trips", href: "/saved-trips" },
   { label: "About", href: "/about" },
   { label: "Privacy Policy", href: "/privacy" },
-  { label: "Account", href: "/account" },
+  { label: "Profile", href: "/profile" },
 ];
 
 /** Sun icon for light mode */
@@ -43,7 +43,7 @@ function Navbar() {
     if (pathname.startsWith("/saved-trips")) return 2;
     if (pathname.startsWith("/about") || pathname.startsWith("/team")) return 3;
     if (pathname.startsWith("/privacy")) return 4;
-    if (pathname.startsWith("/account") || pathname.startsWith("/login")) return 5;
+    if (pathname.startsWith("/profile") || pathname.startsWith("/account")) return 5;
     return 0;
   };
 

@@ -197,6 +197,22 @@ impl SidecarManager {
             .env("ROUTEWISE_DESKTOP_MODE", "1")
             .env("ROUTEWISE_STORAGE_BACKEND", "desktop");
 
+        if config.extra_env.is_empty() {
+            cmd.env_remove("PYTHONPATH");
+            cmd.env_remove("PYTHONHOME");
+        }
+
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            if let Ok(meta) = fs::metadata(&config.program) {
+                let mode = meta.permissions().mode();
+                if mode & 0o111 == 0 {
+                    let _ = fs::set_permissions(&config.program, fs::Permissions::from_mode(mode | 0o755));
+                }
+            }
+        }
+
         if let Some(cwd) = &config.current_dir {
             cmd.current_dir(cwd);
         }
@@ -385,7 +401,10 @@ impl SidecarManager {
                     if frame.op.as_deref() == Some("unlock_vault") {
                         let mut guard = self.state.lock().expect("sidecar mutex poisoned");
                         guard.status.storage_ready = true;
-                    } else if frame.op.as_deref() == Some("lock_vault") {
+                    } else if matches!(
+                        frame.op.as_deref(),
+                        Some("lock_vault") | Some("delete_vault")
+                    ) {
                         let mut guard = self.state.lock().expect("sidecar mutex poisoned");
                         guard.status.storage_ready = false;
                     }
@@ -639,11 +658,12 @@ fn cleanup_failed_child(child: &mut Child, stdin: Option<ChildStdin>) {
     let _ = child.wait();
 }
 
-/// Resolves the sidecar binary (release bundle or env override) or dev Python module.
+/// Resolves the sidecar binary (release bundle) or dev Python module.
 pub fn resolve_launch_config(
     app: &AppHandle,
     paths: &DesktopAppPaths,
 ) -> Result<SidecarLaunchConfig, String> {
+    #[cfg(debug_assertions)]
     if let Some(bin_override) = std::env::var_os("ROUTEWISE_SIDECAR_BIN") {
         let bin_path = PathBuf::from(bin_override);
         return Ok(SidecarLaunchConfig {
@@ -665,11 +685,42 @@ pub fn resolve_launch_config(
         "routewise-backend"
     };
 
+    let mut candidates: Vec<PathBuf> = Vec::new();
     if let Ok(resource_dir) = app.path().resource_dir() {
-        let bundled = resource_dir
-            .join("sidecar")
-            .join("routewise-backend")
-            .join(binary_name);
+        candidates.push(
+            resource_dir
+                .join("sidecar")
+                .join("routewise-backend")
+                .join(binary_name),
+        );
+        candidates.push(
+            resource_dir
+                .join("resources")
+                .join("sidecar")
+                .join("routewise-backend")
+                .join(binary_name),
+        );
+        candidates.push(resource_dir.join("routewise-backend").join(binary_name));
+    }
+    if let Ok(exe_path) = std::env::current_exe() {
+        if let Some(exe_dir) = exe_path.parent() {
+            candidates.push(
+                exe_dir
+                    .join("sidecar")
+                    .join("routewise-backend")
+                    .join(binary_name),
+            );
+            candidates.push(
+                exe_dir
+                    .join("resources")
+                    .join("sidecar")
+                    .join("routewise-backend")
+                    .join(binary_name),
+            );
+        }
+    }
+
+    for bundled in candidates {
         if bundled.is_file() {
             return Ok(SidecarLaunchConfig {
                 program: bundled,
@@ -742,8 +793,25 @@ mod tests {
     }
 
     fn inline_python_config(script: &str, base: &std::path::Path, timeout: Duration) -> SidecarLaunchConfig {
+        let backend_dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .parent()
+            .unwrap()
+            .join("backend");
+        let venv_python = if cfg!(windows) {
+            backend_dir.join(".venv").join("Scripts").join("python.exe")
+        } else {
+            backend_dir.join(".venv").join("bin").join("python3")
+        };
+        let program = if venv_python.is_file() {
+            venv_python
+        } else if cfg!(windows) {
+            PathBuf::from("python")
+        } else {
+            PathBuf::from("python3")
+        };
+
         SidecarLaunchConfig {
-            program: PathBuf::from("python3"),
+            program,
             args: vec!["-c".to_string(), script.to_string()],
             current_dir: None,
             extra_env: Vec::new(),
@@ -1030,6 +1098,109 @@ if cmd["type"] == "shutdown":
 
             manager.shutdown().await;
             assert_eq!(manager.public_status().status, BackendStateKind::Stopped);
+            let _ = std::fs::remove_dir_all(&base);
+        });
+    }
+
+    #[test]
+    fn integrates_with_staged_pyinstaller_sidecar_lifecycle_and_restart() {
+        use crate::paths::DesktopAppPaths;
+        use crate::proxy::{forward_sidecar_request, SidecarHttpRequest};
+        use crate::vault::VaultManager;
+        use zeroize::Zeroizing;
+
+        let binary_name = if cfg!(windows) {
+            "routewise-backend.exe"
+        } else {
+            "routewise-backend"
+        };
+        let staged_bin = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("resources")
+            .join("sidecar")
+            .join("routewise-backend")
+            .join(binary_name);
+        if !staged_bin.is_file() {
+            panic!(
+                "Staged PyInstaller sidecar missing at {}; run `npm --prefix frontend run stage:resources` first",
+                staged_bin.display()
+            );
+        }
+
+        tauri::async_runtime::block_on(async {
+            let base = test_temp_dir("staged_pyinstaller");
+            let paths = DesktopAppPaths::from_root(&base).unwrap();
+            let manager = SidecarManager::new();
+            let vault = VaultManager::new();
+
+            let cfg = SidecarLaunchConfig {
+                program: staged_bin,
+                args: Vec::new(),
+                current_dir: None,
+                extra_env: Vec::new(),
+                app_data_dir: paths.local_data_dir.clone(),
+                logs_dir: paths.logs_dir.clone(),
+                profiles_dir: paths.profiles_dir.clone(),
+                startup_timeout: Duration::from_secs(20),
+                shutdown_timeout: Duration::from_secs(3),
+            };
+
+            // 1. Start bundled sidecar, verify /health, create & unlock profile
+            let st1 = manager.start(cfg.clone()).await.expect("staged sidecar starts");
+            assert_eq!(st1.status, BackendStateKind::Ready);
+            assert!(st1.trains_loaded);
+
+            let health = forward_sidecar_request(
+                &manager,
+                SidecarHttpRequest {
+                    method: "GET".to_string(),
+                    path: "/health".to_string(),
+                    body: None,
+                },
+            )
+            .await
+            .expect("health via proxy");
+            assert_eq!(health.status, 200);
+            assert_eq!(health.body["trains_loaded"], true);
+
+            let created = vault
+                .create_and_unlock_vault(
+                    &manager,
+                    &paths,
+                    "Packaged User",
+                    Zeroizing::new("PackagedPass!2026".to_string()),
+                    Zeroizing::new("PackagedPass!2026".to_string()),
+                )
+                .await
+                .expect("create and unlock inside staged sidecar");
+            assert!(created.vault_status.unlocked);
+
+            // 2. Clean shutdown + lock keys, then restart sidecar and re-unlock profile
+            vault.clear_keys_sync();
+            manager.shutdown().await;
+            assert_eq!(manager.public_status().status, BackendStateKind::Stopped);
+
+            let st2 = manager.start(cfg).await.expect("staged sidecar restarts cleanly");
+            assert_eq!(st2.status, BackendStateKind::Ready);
+            let unlocked = vault
+                .unlock_vault(
+                    &manager,
+                    &paths,
+                    &created.profile.id,
+                    Zeroizing::new("PackagedPass!2026".to_string()),
+                )
+                .await
+                .expect("unlock after sidecar restart");
+            assert!(unlocked.unlocked);
+
+            vault.lock_vault(&manager).await.unwrap();
+            manager.shutdown().await;
+
+            // Verify logs never leak password
+            let log1 = std::fs::read_to_string(paths.logs_dir.join("sidecar.log")).unwrap_or_default();
+            let log2 = std::fs::read_to_string(paths.logs_dir.join("sidecar-stderr.log")).unwrap_or_default();
+            assert!(!log1.contains("PackagedPass!2026"));
+            assert!(!log2.contains("PackagedPass!2026"));
+
             let _ = std::fs::remove_dir_all(&base);
         });
     }

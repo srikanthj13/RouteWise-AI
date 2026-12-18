@@ -24,7 +24,7 @@ jobs:
       matrix:
         include:
           - platform_id: macos-arm64
-            runner: macos-14
+            runner: macos-26
             os_kind: macos
             python_arch: arm64
             rust_target: aarch64-apple-darwin

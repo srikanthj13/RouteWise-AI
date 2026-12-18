@@ -322,68 +322,140 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          VERSION="${{ inputs.release_version }}"
+          BUNDLE_DIR="${{ matrix.bundle_dir }}"
           STAGING_DIR="$PWD/release-staging/${{ matrix.platform_id }}"
+
+          case "${{ matrix.platform_id }}" in
+            macos-arm64) PLATFORM_LABEL="macOS-AppleSilicon" ;;
+            macos-x64) PLATFORM_LABEL="macOS-Intel" ;;
+            windows-x64) PLATFORM_LABEL="Windows-x64" ;;
+            windows-arm64) PLATFORM_LABEL="Windows-ARM64" ;;
+            linux-x64) PLATFORM_LABEL="Linux-x64" ;;
+            linux-arm64) PLATFORM_LABEL="Linux-ARM64" ;;
+            *) echo "ERROR: Unknown platform ID '${{ matrix.platform_id }}'" >&2; exit 1 ;;
+          esac
+
+          rm -rf "$STAGING_DIR"
           mkdir -p "$STAGING_DIR"
 
-          find "${{ matrix.bundle_dir }}" -maxdepth 3 -type f \( -name "*.dmg" -o -name "*.exe" -o -name "*.msi" -o -name "*.deb" -o -name "*.AppImage" \) -exec cp {} "$STAGING_DIR/" \;
+          stage_single_bundle() {
+            local bundle_type="$1"
+            local search_dir="$2"
+            local file_pattern="$3"
+            local dest_name="$4"
+            local dest_path="$STAGING_DIR/$dest_name"
+            local -a matches=()
 
-          if [ "${{ matrix.os_kind }}" = "macos" ]; then
-            APP_BUNDLE_DIR="${{ matrix.bundle_dir }}/macos"
-            if [ ! -d "$APP_BUNDLE_DIR/RouteWise AI.app" ]; then
-              echo "ERROR: Expected macOS app bundle missing at $APP_BUNDLE_DIR/RouteWise AI.app" >&2
+            if [ ! -d "$search_dir" ]; then
+              echo "ERROR: Expected bundle directory missing for '$bundle_type' at $search_dir" >&2
               exit 1
             fi
-            APP_ZIP_PATH="$STAGING_DIR/RouteWise-AI-${{ inputs.release_version }}-${{ matrix.platform_id }}.app.zip"
-            rm -f "$APP_ZIP_PATH"
-            (cd "$APP_BUNDLE_DIR" && zip -qry "$APP_ZIP_PATH" "RouteWise AI.app")
-            if [ ! -s "$APP_ZIP_PATH" ]; then
-              echo "ERROR: Generated .app.zip is missing or empty at $APP_ZIP_PATH" >&2
+
+            while IFS= read -r -d '' found_file; do
+              matches+=("$found_file")
+            done < <(
+              find "$search_dir" -maxdepth 3 -type f -name "$file_pattern" \
+                ! -name "linuxdeploy*.AppImage" \
+                ! -name "linuxdeploy-plugin-appimage.AppImage" \
+                -print0
+            )
+
+            if [ "${#matches[@]}" -eq 0 ]; then
+              echo "ERROR: Expected '$bundle_type' artifact ($file_pattern) missing in $search_dir" >&2
               exit 1
             fi
-          fi
+            if [ "${#matches[@]}" -gt 1 ]; then
+              echo "ERROR: Expected exactly 1 '$bundle_type' artifact ($file_pattern) in $search_dir, found ${#matches[@]}:" >&2
+              printf '  %s\n' "${matches[@]}" >&2
+              exit 1
+            fi
 
+            cp "${matches[0]}" "$dest_path"
+            if [ ! -s "$dest_path" ]; then
+              echo "ERROR: Staged '$bundle_type' artifact is missing or empty at $dest_path" >&2
+              exit 1
+            fi
+          }
+
+          EXPECTED_FILES=()
           IFS=',' read -ra EXPECTED_BUNDLES <<< "${{ matrix.bundles }}"
           for bundle in "${EXPECTED_BUNDLES[@]}"; do
             case "$bundle" in
               app)
-                pattern="*.app.zip"
+                if [ "${{ matrix.os_kind }}" != "macos" ]; then
+                  echo "ERROR: 'app' bundle is only supported on macOS" >&2
+                  exit 1
+                fi
+                APP_BUNDLE_DIR="$BUNDLE_DIR/macos"
+                if [ ! -d "$APP_BUNDLE_DIR/RouteWise AI.app" ]; then
+                  echo "ERROR: Expected macOS app bundle missing at $APP_BUNDLE_DIR/RouteWise AI.app" >&2
+                  exit 1
+                fi
+                APP_ZIP_NAME="RouteWise-AI-${VERSION}-${PLATFORM_LABEL}.app.zip"
+                APP_ZIP_PATH="$STAGING_DIR/$APP_ZIP_NAME"
+                (cd "$APP_BUNDLE_DIR" && zip -qry "$APP_ZIP_PATH" "RouteWise AI.app")
+                if [ ! -s "$APP_ZIP_PATH" ]; then
+                  echo "ERROR: Generated .app.zip is missing or empty at $APP_ZIP_PATH" >&2
+                  exit 1
+                fi
+                EXPECTED_FILES+=("$APP_ZIP_NAME")
                 ;;
               dmg)
-                pattern="*.dmg"
+                DEST_NAME="RouteWise-AI-${VERSION}-${PLATFORM_LABEL}.dmg"
+                stage_single_bundle "dmg" "$BUNDLE_DIR/dmg" "*.dmg" "$DEST_NAME"
+                EXPECTED_FILES+=("$DEST_NAME")
                 ;;
               msi)
-                pattern="*.msi"
+                DEST_NAME="RouteWise-AI-${VERSION}-${PLATFORM_LABEL}.msi"
+                stage_single_bundle "msi" "$BUNDLE_DIR/msi" "*.msi" "$DEST_NAME"
+                EXPECTED_FILES+=("$DEST_NAME")
                 ;;
               nsis)
-                pattern="*.exe"
+                DEST_NAME="RouteWise-AI-${VERSION}-${PLATFORM_LABEL}.exe"
+                stage_single_bundle "nsis" "$BUNDLE_DIR/nsis" "*.exe" "$DEST_NAME"
+                EXPECTED_FILES+=("$DEST_NAME")
                 ;;
               deb)
-                pattern="*.deb"
+                DEST_NAME="RouteWise-AI-${VERSION}-${PLATFORM_LABEL}.deb"
+                stage_single_bundle "deb" "$BUNDLE_DIR/deb" "*.deb" "$DEST_NAME"
+                EXPECTED_FILES+=("$DEST_NAME")
                 ;;
               appimage)
-                pattern="*.AppImage"
+                DEST_NAME="RouteWise-AI-${VERSION}-${PLATFORM_LABEL}.AppImage"
+                stage_single_bundle "appimage" "$BUNDLE_DIR/appimage" "*.AppImage" "$DEST_NAME"
+                EXPECTED_FILES+=("$DEST_NAME")
                 ;;
               *)
                 echo "ERROR: Unknown bundle type '$bundle' in matrix.bundles" >&2
                 exit 1
                 ;;
             esac
-            if ! find "$STAGING_DIR" -maxdepth 1 -type f -name "$pattern" -size +0c | grep -q .; then
-              echo "ERROR: Expected non-empty '$bundle' artifact ($pattern) missing in $STAGING_DIR" >&2
-              exit 1
-            fi
           done
 
-          cd "$STAGING_DIR"
-          rm -f "SHA256SUMS-${{ matrix.platform_id }}.txt"
-          if command -v sha256sum >/dev/null 2>&1; then
-            sha256sum * > "../SHA256SUMS-${{ matrix.platform_id }}.txt"
-          else
-            shasum -a 256 * > "../SHA256SUMS-${{ matrix.platform_id }}.txt"
+          if find "$STAGING_DIR" -maxdepth 1 -type f \( -name "linuxdeploy*.AppImage" -o -name "linuxdeploy-plugin-appimage.AppImage" \) | grep -q .; then
+            echo "ERROR: Excluded Linux packaging helper binary found in $STAGING_DIR" >&2
+            exit 1
           fi
-          mv "../SHA256SUMS-${{ matrix.platform_id }}.txt" "SHA256SUMS-${{ matrix.platform_id }}.txt"
+
+          STAGED_COUNT=$(find "$STAGING_DIR" -maxdepth 1 -type f | wc -l | tr -d ' ')
+          if [ "$STAGED_COUNT" -ne "${#EXPECTED_FILES[@]}" ]; then
+            echo "ERROR: Expected ${#EXPECTED_FILES[@]} staged installers in $STAGING_DIR, found $STAGED_COUNT" >&2
+            ls -la "$STAGING_DIR" >&2
+            exit 1
+          fi
+
+          cd "$STAGING_DIR"
+          CHECKSUM_FILE="SHA256SUMS-${{ matrix.platform_id }}.txt"
+          rm -f "$CHECKSUM_FILE"
+          if command -v sha256sum >/dev/null 2>&1; then
+            sha256sum "${EXPECTED_FILES[@]}" > "../$CHECKSUM_FILE"
+          else
+            shasum -a 256 "${EXPECTED_FILES[@]}" > "../$CHECKSUM_FILE"
+          fi
+          mv "../$CHECKSUM_FILE" "$CHECKSUM_FILE"
           ls -la
-          cat "SHA256SUMS-${{ matrix.platform_id }}.txt"
+          cat "$CHECKSUM_FILE"
 
       - name: Upload platform installers, checksums, and logs (staged — not published)
         uses: actions/upload-artifact@v4

@@ -1,24 +1,40 @@
 /**
- * RouteWise AI - Cloudinary Gallery & Image Trail Integration
- * Hosted high-resolution optimized visual assets delivered via Cloudinary CDN.
+ * RouteWise AI - Local Bundled Gallery & Image Trail Integration
+ * Optimized WebP visual assets bundled locally for offline-first desktop rendering.
  */
 
-export const GALLERY_IMAGES = [
-  "https://res.cloudinary.com/ruirbbbj/image/upload/f_auto,q_auto/v1793558121/puri.jpg",
-  "https://res.cloudinary.com/ruirbbbj/image/upload/f_auto,q_auto/v1793558134/pulak-bhagawati-GdlEMsUsOy0-unsplash.jpg",
-  "https://res.cloudinary.com/ruirbbbj/image/upload/f_auto,q_auto/v1793558150/Group_of_People.jpg",
-  "https://res.cloudinary.com/ruirbbbj/image/upload/f_auto,q_auto/v1793558158/Building_on_Water.jpg",
-  "https://res.cloudinary.com/ruirbbbj/image/upload/f_auto,q_auto/v1793558162/Stone_Arch.jpg",
-  "https://res.cloudinary.com/ruirbbbj/image/upload/f_auto,q_auto/v1793558164/aditya-chandegara-K3cI9zl79Bg-unsplash.jpg",
-  "https://res.cloudinary.com/ruirbbbj/image/upload/f_auto,q_auto/v1793558167/Temple.jpg",
-  "https://res.cloudinary.com/ruirbbbj/image/upload/f_auto,q_auto/v1793558169/Person_in_Doorway.jpg",
-  "https://res.cloudinary.com/ruirbbbj/image/upload/f_auto,q_auto/v1793558169/Building_and_Crowd.jpg",
-  "https://res.cloudinary.com/ruirbbbj/image/upload/f_auto,q_auto/v1793558172/kaarthy-madhan-MvXeYx6rzKg-unsplash.jpg",
-  "https://res.cloudinary.com/ruirbbbj/image/upload/f_auto,q_auto/v1793558174/raimond-klavins-LvqHz1teles-unsplash.jpg",
-  "https://res.cloudinary.com/ruirbbbj/image/upload/f_auto,q_auto/v1793558179/Hills_and_Trees.jpg",
-  "https://res.cloudinary.com/ruirbbbj/image/upload/f_auto,q_auto/v1793558181/karthik-chandran-4e0PvfHClnI-unsplash.jpg",
-  "https://res.cloudinary.com/ruirbbbj/image/upload/f_auto,q_auto/v1793558193/Building_with_Flag.jpg",
+const BASE = import.meta.env.BASE_URL || "/";
+const cleanBase = BASE.endsWith("/") ? BASE : `${BASE}/`;
+
+export const GALLERY_IMAGE_METADATA = [
+  { filename: "dilip-poddar-a4KEI6SYy10-unsplash.webp", width: 960, height: 640 },
+  { filename: "pulak-bhagawati-GdlEMsUsOy0-unsplash.webp", width: 960, height: 720 },
+  { filename: "jannes-jacobs-NfsB3jPVlcM-unsplash.webp", width: 640, height: 960 },
+  { filename: "brijender-dua-92yiFNTQ66k-unsplash.webp", width: 640, height: 960 },
+  { filename: "shubham-sharan-Rwtxp23mn3o-unsplash.webp", width: 540, height: 960 },
+  { filename: "aditya-chandegara-K3cI9zl79Bg-unsplash.webp", width: 960, height: 721 },
+  { filename: "aravind-shivkumar-jDMCUnvD5lY-unsplash.webp", width: 960, height: 660 },
+  { filename: "sylwia-bartyzel-eU4pipU_8HA-unsplash.webp", width: 960, height: 636 },
+  { filename: "giuliano-gabella-D93E_uNgaL8-unsplash.webp", width: 768, height: 960 },
+  { filename: "kaarthy-madhan-MvXeYx6rzKg-unsplash.webp", width: 720, height: 960 },
+  { filename: "raimond-klavins-LvqHz1teles-unsplash.webp", width: 960, height: 640 },
+  { filename: "vivek-kumar-JS_ohjocm00-unsplash.webp", width: 960, height: 640 },
+  { filename: "karthik-chandran-4e0PvfHClnI-unsplash.webp", width: 641, height: 960 },
+  { filename: "martijn-vonk-NWhgsmKSjJ0-unsplash.webp", width: 960, height: 640 },
 ];
+
+export const GALLERY_IMAGES = GALLERY_IMAGE_METADATA.map(
+  ({ filename }) => `${cleanBase}gallery/${filename}`
+);
+
+export const GALLERY_IMAGE_DIMENSIONS = Object.fromEntries(
+  GALLERY_IMAGE_METADATA.flatMap(({ filename, width, height }) => [
+    [`${cleanBase}gallery/${filename}`, { width, height }],
+    [`/gallery/${filename}`, { width, height }],
+    [`gallery/${filename}`, { width, height }],
+    [filename, { width, height }],
+  ])
+);
 
 export const TRAIL_IMAGES = GALLERY_IMAGES;
 

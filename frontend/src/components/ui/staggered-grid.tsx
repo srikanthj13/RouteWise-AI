@@ -1,9 +1,9 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import imagesLoaded from 'imagesloaded';
 import { cn } from '@/lib/utils';
-import { GALLERY_IMAGES } from '@/config/trailImages';
+import { GALLERY_IMAGES, GALLERY_IMAGE_DIMENSIONS } from '@/config/trailImages';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -71,9 +71,9 @@ export function StaggeredGrid({
       }
     };
 
-    const imgElements = document.querySelectorAll('.grid__item-img');
-    if (imgElements.length > 0) {
-      const imgLoad = imagesLoaded(imgElements, { background: true }, handleLoad);
+    const imgElements = containerRef.current?.querySelectorAll('.grid__item-img img');
+    if (imgElements && imgElements.length > 0) {
+      const imgLoad = imagesLoaded(imgElements, handleLoad);
       const timer = setTimeout(handleLoad, 300);
 
       return () => {
@@ -225,12 +225,15 @@ export function StaggeredGrid({
 
   // Construct 21 grid items matching the 7x5 layout
   // Position 16 is reserved for the Bento Group (span 3 cols, replacing 16, 17, 18)
-  const effectiveImages = images && images.length > 0 ? images : GALLERY_IMAGES;
-  const mixedGridItems: (string | 'BENTO_GROUP')[] = Array.from(
-    { length: 21 },
-    (_, i) => effectiveImages[i % effectiveImages.length]
-  );
-  mixedGridItems[16] = 'BENTO_GROUP';
+  const mixedGridItems = useMemo<(string | 'BENTO_GROUP')[]>(() => {
+    const effectiveImages = images && images.length > 0 ? images : GALLERY_IMAGES;
+    const items: (string | 'BENTO_GROUP')[] = Array.from(
+      { length: 21 },
+      (_, i) => effectiveImages[i % effectiveImages.length]
+    );
+    items[16] = 'BENTO_GROUP';
+    return items;
+  }, [images]);
 
   return (
     <div
@@ -322,6 +325,8 @@ export function StaggeredGrid({
                                 <img
                                   src={resolveUrl(bentoItem.image)}
                                   alt=""
+                                  loading="lazy"
+                                  decoding="async"
                                   className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 opacity-40 brightness-75 grayscale contrast-125"
                                 />
                               ) : (
@@ -390,6 +395,11 @@ export function StaggeredGrid({
 
             // Visual Grid Image Tiles
             if (typeof item === 'string') {
+              const resolvedSrc = resolveUrl(item);
+              const dimensions =
+                GALLERY_IMAGE_DIMENSIONS[item] ??
+                (resolvedSrc ? GALLERY_IMAGE_DIMENSIONS[resolvedSrc] : undefined);
+
               return (
                 <figure
                   key={`img-${i}`}
@@ -398,9 +408,12 @@ export function StaggeredGrid({
                 >
                   <div className="grid__item-img w-full h-full [backface-visibility:hidden] will-change-transform rounded-xl overflow-hidden shadow-xs border border-sidebar-border bg-secondary/80 flex items-center justify-center transition-all duration-500">
                     <img
-                      src={resolveUrl(item)}
+                      src={resolvedSrc}
                       alt=""
+                      width={dimensions?.width}
+                      height={dimensions?.height}
                       loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover grayscale contrast-110 brightness-90 transition-transform duration-700 group-hover:scale-105"
                     />
                   </div>

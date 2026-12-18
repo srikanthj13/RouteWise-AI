@@ -16,10 +16,11 @@ const CURATED_PUBLIC_FILES = [
   "favicon.png",
   "site.webmanifest",
 ];
-const CURATED_PUBLIC_DIRS = ["favicons"];
+const CURATED_PUBLIC_DIRS = ["favicons", "gallery"];
 
 const CONTENT_TYPES = {
   ".png": "image/png",
+  ".webp": "image/webp",
   ".ico": "image/x-icon",
   ".webmanifest": "application/manifest+json",
   ".json": "application/json",
@@ -41,7 +42,10 @@ function collectCuratedPublicAssets() {
     if (!fs.existsSync(dirAbs) || !fs.statSync(dirAbs).isDirectory()) continue;
 
     for (const entry of fs.readdirSync(dirAbs, { withFileTypes: true })) {
-      if (!entry.isFile()) continue;
+      if (!entry.isFile() || entry.name.startsWith(".")) continue;
+      if (dirName === "gallery" && !entry.name.toLowerCase().endsWith(".webp")) {
+        continue;
+      }
       assets.push({
         fileName: `${dirName}/${entry.name}`,
         absPath: path.join(dirAbs, entry.name),
@@ -71,8 +75,8 @@ function desktopHtmlEntryPlugin() {
 }
 
 /**
- * Copies and serves only verified icon/manifest files for desktop bundles so
- * unreferenced 495 MB gallery/trail-images/team directories never bloat installers.
+ * Copies and serves only verified icon/manifest files and optimized gallery WebP
+ * assets for desktop bundles so unreferenced directories never bloat installers.
  */
 function desktopCuratedPublicAssets() {
   const assets = collectCuratedPublicAssets();

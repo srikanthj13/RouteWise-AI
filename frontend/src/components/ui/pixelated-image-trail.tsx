@@ -94,6 +94,7 @@ export function PixelatedImageTrail({
 
     finalImages.forEach((src) => {
       const image = new Image();
+      image.decoding = "async";
 
       image.onload = () => {
         if (!isActive || validImagesRef.current.includes(src)) {

@@ -1,6 +1,6 @@
 [package]
 name = "routewise-desktop"
-version = "0.1.0"
+version = "0.1.1"
 description = "RouteWise AI desktop shell powered by Tauri 2"
 authors = ["RouteWise AI Contributors"]
 license = "Apache-2.0"

@@ -6,7 +6,7 @@ on:
       release_version:
         description: "Release version label for artifact naming (must match package/tauri version)"
         required: false
-        default: "0.1.0"
+        default: "0.1.1"
 
 permissions:
   contents: read

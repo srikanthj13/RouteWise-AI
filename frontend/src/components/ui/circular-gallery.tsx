@@ -243,7 +243,15 @@ export function CircularGallery({
           ref={previewWrapRef}
           className="pointer-events-none absolute left-1/2 top-1/2 z-0 h-[220px] w-[330px] max-w-[72%] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-xl opacity-0 shadow-2xl ring-1 ring-black/10 dark:ring-white/10"
         >
-          <img ref={previewRef} src={defaultPreview} alt="" className="h-full w-full object-cover" />
+          <img
+            ref={previewRef}
+            src={defaultPreview}
+            alt=""
+            width={330}
+            height={220}
+            decoding="async"
+            className="h-full w-full object-cover"
+          />
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-white/10" />
         </div>
       ) : null}
@@ -266,6 +274,10 @@ export function CircularGallery({
                 <img
                   src={src}
                   alt=""
+                  width={itemWidth}
+                  height={itemHeight}
+                  loading="lazy"
+                  decoding="async"
                   onMouseEnter={() => showPreviewImage(src)}
                   onMouseLeave={hidePreviewImage}
                   className="h-full w-full object-cover transition-[transform,filter] duration-300 hover:scale-110 hover:brightness-110"
